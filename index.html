@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inserimento Grace Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #EEEEF1; --card: #FFFFFF; --soft: #F2F2F5; --ink: #111113; --onink: #FFFFFF; --muted: #6A6A70; --line: #EBEBEF; --red: #E0001B; --green: #1E9E52;
+  --m: #2563EB; --f: #E83E8C; --ms: #E7EEFD; --fs: #FCE7F1; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 28px rgba(0,0,0,.08); }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+button, input, select { font: inherit; color: inherit; }
+main { max-width: 640px; margin: 0 auto; padding: 18px 16px calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font-size: 30px; line-height: 34px; font-weight: 800; letter-spacing: -.8px; }
+h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+.sub { font-size: 13px; color: var(--muted); }
+.notice { margin: 0; padding: 10px 14px; border-radius: 16px; background: #FFF6DB; font-size: 13px; }
+.tabs { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(10px, calc(env(safe-area-inset-bottom) - 14px)); width: min(360px, calc(100vw - 32px)); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; border-radius: 999px; background: var(--card); box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+.tabs button { height: 52px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.tabs button.on { background: var(--ink); color: var(--onink); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); font-weight: 600; box-shadow: var(--shadow); cursor: pointer; }
+.pill.on { background: var(--ink); color: var(--onink); }
+.pill.on.m { background: var(--m); } .pill.on.f { background: var(--f); }
+.labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.lab { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); text-align: left; cursor: pointer; }
+.lab-top { display: flex; align-items: center; gap: 10px; }
+.av { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #8A8A90; color: #FFF; font-size: 14px; font-weight: 700; }
+.av.M { background: var(--m); } .av.F { background: var(--f); }
+.lab-name { font-size: 16px; font-weight: 800; }
+.lab-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.st { padding: 10px; border-radius: 16px; background: var(--soft); display: flex; flex-direction: column; gap: 1px; }
+.st b { font-size: 20px; line-height: 24px; font-weight: 800; }
+.st span { font-size: 11px; color: var(--muted); }
+.lab.M .st:first-child { background: var(--ms); } .lab.F .st:first-child { background: var(--fs); }
+.bar { height: 6px; border-radius: 9px; background: var(--soft); overflow: hidden; } .bar span { display: block; height: 100%; border-radius: 9px; background: var(--red); }
+.back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: var(--card); font-weight: 600; box-shadow: var(--shadow); cursor: pointer; }
+.hero { display: flex; align-items: center; gap: 18px; padding: 20px; border-radius: 28px; background: var(--ink); color: var(--onink); }
+.hero .big { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fact { display: flex; gap: 10px; padding: 12px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.fact i { flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; background: var(--soft); display: flex; align-items: center; justify-content: center; }
+.fact span { display: block; font-size: 12px; color: var(--muted); } .fact b { font-size: 15px; }
+.card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+.row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row .n { flex: 1; min-width: 0; font-weight: 600; }
+.row .a { flex-shrink: 0; width: 52px; text-align: right; font-size: 12px; color: var(--muted); }
+.dots { flex-shrink: 0; display: flex; gap: 3px; width: 41px; justify-content: flex-end; }
+.dots span { width: 8px; height: 8px; border-radius: 50%; background: #E3E3E8; } .dots span.on { background: var(--red); }
+.tag { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; background: #E8F6EE; color: #157A3F; font-size: 11px; font-weight: 700; }
+.tag.newapp { background: var(--soft); color: var(--ink); }
+.form { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+label.f input, label.f select { min-height: 46px; width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 16px; }
+label.f input:focus, label.f select:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.grp { display: flex; flex-direction: column; gap: 6px; } .grp > span { font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; } .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 600; cursor: pointer; }
+.chip input:checked + span { background: var(--ink); color: var(--onink); }
+.chip.m input:checked + span { background: var(--m); } .chip.f input:checked + span { background: var(--f); }
+.chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; } .check input { width: 22px; height: 22px; accent-color: var(--ink); }
+.sugg { display: flex; flex-direction: column; gap: 8px; }
+.sugg h3 { margin: 4px 0 0; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+.sg { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 18px; background: var(--soft); text-align: left; cursor: pointer; }
+.sg.on { border-color: var(--ink); background: var(--card); }
+.sg .t { flex: 1; min-width: 0; } .sg .t b { display: block; } .sg .t span { font-size: 12px; color: var(--muted); }
+.rank { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--onink); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+.ok-day { color: var(--green); font-weight: 700; }
+.save { height: 54px; border: 0; border-radius: 999px; background: var(--ink); color: var(--onink); font-weight: 800; font-size: 16px; cursor: pointer; }
+.save[disabled] { opacity: .5; }
+.err { margin: 0; color: #C4001A; font-size: 14px; font-weight: 600; }
+.done { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 18px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
+.done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #FFF; display: flex; align-items: center; justify-content: center; }
+.empty { padding: 18px; text-align: center; color: var(--muted); }
+.ring text { font-family: inherit; }
+.fbar { display: flex; align-items: center; gap: 12px; }
+.fbtn { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--onink); font-weight: 700; cursor: pointer; }
+.fbtn b { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--red); font-size: 11px; text-align: center; }
+.achip { display: inline-flex; align-items: center; gap: 6px; height: 32px; font-size: 13px; }
+.achip span { color: var(--muted); font-size: 11px; }
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.35); }
+.fsheet { position: fixed; z-index: 21; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 100vw); max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: var(--card); }
+.fsheet-head { display: flex; align-items: center; justify-content: space-between; }
+.xbtn { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--soft); font-size: 16px; cursor: pointer; }
+.fsheet .pill { box-shadow: none; background: var(--soft); }
+.fsheet .pill.on { background: var(--ink); color: var(--onink); }
+.fsheet-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; position: sticky; bottom: 0; padding-top: 8px; background: var(--card); }
+.fsheet-actions .pill { height: 54px; padding: 0 22px; }
+</style>
+</head>
+<body>
+<main id="app"><p class="sub">Caricamento…</p></main>
+<nav class="tabs" aria-label="Sezioni">
+<button type="button" data-tab="db" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Database</button>
+<button type="button" data-tab="new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7 1.4 0 2.7.4 3.8 1.1"/><path d="M18 14v6M15 17h6"/></svg>Nuovo membro</button>
+</nav>
+<script>
+/* ---------- Dati ---------- */
+const FREQ = { sempre: ['Sempre', 100], spesso: ['Spesso', 75], avolte: ['A volte', 50], raramente: ['Raramente', 25], mai: ['Mai', 0] };
+/* Giorni proposti dal form per il Grace Lab; «Altro» comprende qualsiasi altro giorno */
+const DAYS = ['Giovedì', 'Venerdì', 'Sabato', 'Altro'];
+const MAIN_DAYS = ['giovedì', 'venerdì', 'sabato'];
+const dayIs = (labDay, wanted) => { const d = String(labDay || '').trim().toLowerCase(); return wanted === 'Altro' ? !!d && !MAIN_DAYS.includes(d) : d === wanted.toLowerCase(); };
+const DEMO = (() => {
+  const mk = (id, l, senior, day, place, ms) => ({ id, leader: l, senior, day, place, members: ms.map(([firstName, lastName, age, freq], i) => ({ id: id + i, firstName, lastName, age, freq: freq === 'neo' ? '' : freq, neofita: freq === 'neo' })) });
+  return { demo: true, labs: [
+    mk('marco', { firstName: 'Marco', lastName: 'Esempio', age: 24 }, 'Paolo Senior', 'Giovedì', 'In chiesa', [['Luca', 'Bianchi', 16, 'sempre'], ['Andrea', 'Neri', 17, 'spesso'], ['Davide', 'Russo', 15, 'avolte'], ['Matteo', 'Gallo', 18, 'sempre'], ['Simone', 'Costa', 16, 'raramente'], ['Tommaso', 'Nuovo', 15, 'neo']]),
+    mk('andrea', { firstName: 'Andrea', lastName: 'Demo', age: 43 }, 'Paolo Senior', 'Venerdì', 'Al parco', [['Nicola', 'Conti', 19, 'avolte'], ['Elia', 'Fontana', 20, 'sempre'], ['Gabriele', 'Riva', 18, 'spesso']]),
+    mk('pietro', { firstName: 'Pietro', lastName: 'Prova', age: 27 }, 'Luca Senior', 'Sabato', 'A casa', [['Samuele', 'Moro', 13, 'raramente'], ['Daniele', 'Villa', 14, 'mai'], ['Giacomo', 'Sala', 13, 'avolte'], ['Filippo', 'Rossi', 12, 'raramente'], ['Mattia', 'Ferri', 14, 'mai'], ['Lorenzo', 'Bassi', 13, 'avolte'], ['Leonardo', 'Testa', 12, 'raramente'], ['Riccardo', 'Galli', 14, 'mai']]),
+    mk('giulia', { firstName: 'Giulia', lastName: 'Prova', age: 22 }, 'Anna Senior', 'Martedì', 'A casa', [['Sara', 'Ferri', 15, 'sempre'], ['Noemi', 'Greco', 16, 'spesso'], ['Chiara', 'Marino', 17, 'spesso'], ['Beatrice', 'Lodi', 14, 'mai']]),
+    mk('martina', { firstName: 'Martina', lastName: 'Esempio', age: 30 }, 'Anna Senior', 'Giovedì', 'In chiesa', [['Alice', 'Bruno', 19, 'avolte'], ['Irene', 'Leone', 21, 'raramente'], ['Sofia', 'Gatti', 20, 'spesso']]),
+  ] };
+})();
+let DATA = null;
+const ui = { tab: 'db', sex: 'all', f: { sex: 'all', ageMin: '', ageMax: '', leader: '', pct: [], size: [], days: [] }, filterOpen: false, lab: null, form: {}, chosen: '', saving: false, done: null, error: '' };
+const hasServer = !!(window.google && google.script && google.script.run);
+/* Sulla pagina pubblica (GitHub Pages) i dati arrivano dall'app Apps Script come API */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec';
+const useApi = !hasServer && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || window.FORCE_API;
+const apiBase = () => window.API_OVERRIDE || API_URL;
+async function apiCall(method, payload) {
+  const res = method === 'GET'
+    ? await fetch(`${apiBase()}?api=census&t=${Date.now()}`, { credentials: 'omit' })
+    : await fetch(apiBase(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || 'Errore del server');
+  return out.data;
+}
+
+/* ---------- Calcoli ---------- */
+const NAMES_M = new Set('andrea luca nicola mattia elia gianluca enea tobia giona isaia geremia zaccaria battista joshua noah gioele daniele gabriele emanuele michele raffaele samuele giuseppe simone cesare davide giacomo filippo francesco giovanni lorenzo marco matteo paolo pietro stefano tommaso alessandro alessio antonio christian cristian diego edoardo federico jacopo kevin leonardo manuel nathan riccardo salvatore thomas vincenzo'.split(' '));
+const NAMES_F = new Set('beatrice alice irene rachele agnese adele matilde nicole noemi miriam ester carmen chloe rebecca abigail ruth deborah debora sharon jasmine desiree aurora sofia giulia martina chiara sara'.split(' '));
+function nameScore(first) {
+  const n = String(first || '').trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (!n) return 0; if (NAMES_M.has(n)) return 1; if (NAMES_F.has(n)) return -1;
+  if (/a$/.test(n)) return -0.5; if (/[oe]$/.test(n)) return 0.5; return 0;
+}
+function labSex(l) {
+  const explicit = l.members.filter((m) => m.sex === 'M' || m.sex === 'F');
+  const score = [l.leader, ...l.members].reduce((s, p) => s + nameScore(p.firstName), 0) + explicit.reduce((s, m) => s + (m.sex === 'M' ? 2 : -2), 0);
+  return score > 0 ? 'M' : score < 0 ? 'F' : '';
+}
+function ageOf(m) {
+  if (m.birth) { const b = new Date(m.birth + 'T12:00:00'); const t = new Date(); let a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a -= 1; return a; }
+  return Number(m.age) || null;
+}
+const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+function stats(l) {
+  const ages = l.members.map(ageOf).filter((x) => x > 0);
+  const pcts = l.members.filter((m) => !m.neofita && FREQ[m.freq]).map((m) => FREQ[m.freq][1]);
+  const pct = avg(pcts);
+  const n = l.members.length;
+  return { n, neo: l.members.filter((m) => m.neofita).length, age: avg(ages), pct, eff: pct == null ? null : (n * pct) / 100, sex: labSex(l) };
+}
+const fmt1 = (v) => (v == null ? '—' : v.toFixed(1).replace('.', ',').replace(/,0$/, ''));
+const pctT = (v) => (v == null ? '—' : `${Math.round(v)}%`);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const full = (p) => `${p.firstName || ''} ${p.lastName || ''}`.trim();
+const ini = (p) => ((p.firstName || '').charAt(0) + (p.lastName || '').charAt(0)).toUpperCase() || '?';
+const ring = (v, size, dark) => { const r = size / 2 - 5, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, (v || 0) / 100));
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Frequenza media ${pctT(v)}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${dark ? 'rgba(255,255,255,.18)' : '#EEEEF1'}" stroke-width="${size > 70 ? 10 : 6}"/>${v == null ? '' : `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#E0001B" stroke-width="${size > 70 ? 10 : 6}" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`}<text x="50%" y="${size > 70 ? 48 : 54}%" text-anchor="middle" dominant-baseline="middle" font-size="${size > 70 ? 22 : 12}" font-weight="800" fill="currentColor">${pctT(v)}</text>${size > 70 ? `<text x="50%" y="66%" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">presenze</text>` : ''}</svg>`; };
+const ICON = { cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', cake: '<path d="M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 17c2.3 1.3 4.7 1.3 7 0s4.7-1.3 7 0"/><path d="M12 13V9"/>', people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c3 0 6 1.9 6 5.5"/>', pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
+const ic = (k) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* Suggerimenti: stesso sesso, età media più vicina, più spazio (presenze effettive basse), giorno preferito */
+function suggest(f) {
+  const age = f.birth ? ageOf({ birth: f.birth }) : null;
+  return DATA.labs.map((l) => ({ l, s: stats(l) }))
+    .filter(({ s }) => !f.sex || !s.sex || s.sex === f.sex)
+    .map((x) => {
+      const ageDiff = age != null && x.s.age != null ? Math.abs(age - x.s.age) : 0;
+      const eff = x.s.eff == null ? x.s.n : x.s.eff;
+      const dayOk = !!(f.day && x.l.day && dayIs(x.l.day, f.day));
+      return { ...x, ageDiff, eff, dayOk, score: ageDiff * 2 + eff * 0.6 - (dayOk ? 3 : 0) };
+    })
+    .sort((a, b) => a.score - b.score).slice(0, 3);
+}
+
+/* ---------- Filtri del Database ---------- */
+const PCT_BANDS = [['0-25', 'Fino al 25%'], ['25-50', '25–50%'], ['50-75', '50–75%'], ['75-101', 'Oltre il 75%']];
+const SIZE_BANDS = [['1-5', '1–5'], ['6-10', '6–10'], ['11-15', '11–15'], ['16-999', '16+']];
+const AGE_BANDS = [['11', '13'], ['14', '17'], ['18', '22'], ['23', '']];
+function labMatches(l, s, F) {
+  if (F.sex !== 'all' && s.sex !== F.sex) return false;
+  if (F.ageMin !== '' && !(s.age != null && s.age >= Number(F.ageMin))) return false;
+  if (F.ageMax !== '' && !(s.age != null && s.age <= Number(F.ageMax) + 0.99)) return false;
+  if (F.leader && l.id !== F.leader) return false;
+  if (F.pct.length && !F.pct.some((b) => { const [a, c] = b.split('-').map(Number); return s.pct != null && s.pct >= a && (c === 101 ? true : s.pct < c); })) return false;
+  if (F.size.length && !F.size.some((b) => { const [a, c] = b.split('-').map(Number); return s.n >= a && s.n <= c; })) return false;
+  if (F.days.length && !F.days.some((d) => dayIs(l.day, d))) return false;
+  return true;
+}
+function activeChips(F) {
+  const out = [];
+  if (F.sex !== 'all') out.push(['sex', F.sex === 'M' ? '♂ Maschili' : '♀ Femminili']);
+  if (F.ageMin !== '' || F.ageMax !== '') out.push(['age', `Età media ${F.ageMin !== '' && F.ageMax !== '' ? `${F.ageMin}–${F.ageMax}` : F.ageMin !== '' ? `da ${F.ageMin}` : `fino a ${F.ageMax}`}`]);
+  if (F.leader) { const l = DATA.labs.find((x) => x.id === F.leader); if (l) out.push(['leader', full(l.leader)]); }
+  if (F.pct.length) out.push(['pct', `Frequenza ${F.pct.map((b) => PCT_BANDS.find((x) => x[0] === b)[1]).join(', ')}`]);
+  if (F.size.length) out.push(['size', `${F.size.map((b) => SIZE_BANDS.find((x) => x[0] === b)[1]).join(', ')} membri`]);
+  if (F.days.length) out.push(['days', F.days.join(', ')]);
+  return out;
+}
+function filterSheet() {
+  const F = ui.f;
+  const chip = (type, name, value, label, on, cls) => `<label class="chip ${cls || ''}"><input type="${type}" name="${name}" value="${esc(value)}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
+  const leaders = DATA.labs.slice().sort((a, b) => full(a.leader).localeCompare(full(b.leader), 'it'));
+  return `<div class="overlay" data-close-filter></div><form class="fsheet" id="ff" novalidate role="dialog" aria-modal="true" aria-label="Filtri">
+  <div class="fsheet-head"><h2>Filtri</h2><button type="button" class="xbtn" data-close-filter aria-label="Chiudi">✕</button></div>
+  <div class="grp"><span>Sesso del gruppo</span><div class="chips">${chip('radio', 'sex', 'all', 'Tutti', F.sex === 'all')}${chip('radio', 'sex', 'M', '♂ Maschili', F.sex === 'M', 'm')}${chip('radio', 'sex', 'F', '♀ Femminili', F.sex === 'F', 'f')}</div></div>
+  <div class="grp"><span>Età media dei membri</span><div class="chips">${AGE_BANDS.map(([a, b]) => `<button type="button" class="pill band ${F.ageMin === a && F.ageMax === b ? 'on' : ''}" data-age="${a}-${b}">${b ? `${a}–${b}` : `${a}+`}</button>`).join('')}</div>
+  <div class="two"><label class="f">Da (anni)<input name="ageMin" type="number" inputmode="numeric" value="${esc(F.ageMin)}"></label><label class="f">A (anni)<input name="ageMax" type="number" inputmode="numeric" value="${esc(F.ageMax)}"></label></div></div>
+  <label class="f">Responsabile<select name="leader"><option value="">Tutti i responsabili</option>${leaders.map((l) => `<option value="${esc(l.id)}" ${F.leader === l.id ? 'selected' : ''}>${esc(full(l.leader))}</option>`).join('')}</select></label>
+  <div class="grp"><span>Frequenza media</span><div class="chips">${PCT_BANDS.map(([v, t]) => chip('checkbox', 'pct', v, t, F.pct.includes(v))).join('')}</div></div>
+  <div class="grp"><span>Numero di membri</span><div class="chips">${SIZE_BANDS.map(([v, t]) => chip('checkbox', 'size', v, t, F.size.includes(v))).join('')}</div></div>
+  <div class="grp"><span>Giorno del Grace Lab</span><div class="chips">${DAYS.map((d) => chip('checkbox', 'days', d, d, F.days.includes(d))).join('')}</div></div>
+  <div class="fsheet-actions"><button type="button" class="pill" data-reset-filter>Azzera</button><button type="submit" class="save" id="fapply">Mostra</button></div>
+  </form>`;
+}
+function readFilterForm() {
+  const form = document.getElementById('ff');
+  const fd = new FormData(form);
+  return { sex: fd.get('sex') || 'all', ageMin: (fd.get('ageMin') || '').trim(), ageMax: (fd.get('ageMax') || '').trim(), leader: fd.get('leader') || '', pct: fd.getAll('pct'), size: fd.getAll('size'), days: fd.getAll('days') };
+}
+function updateFilterCount() {
+  const form = document.getElementById('ff');
+  if (!form) return;
+  const F = readFilterForm();
+  const n = DATA.labs.filter((l) => labMatches(l, stats(l), F)).length;
+  document.getElementById('fapply').textContent = `Mostra ${n} ${n === 1 ? 'Grace Lab' : 'Grace Lab'}`;
+  form.querySelectorAll('[data-age]').forEach((b) => b.classList.toggle('on', b.dataset.age === `${F.ageMin}-${F.ageMax}`));
+}
+
+/* ---------- Viste ---------- */
+function viewDb() {
+  if (ui.lab) return viewLab();
+  const all = DATA.labs.map((l) => ({ l, s: stats(l) }));
+  const labs = all.filter(({ l, s }) => labMatches(l, s, ui.f)).sort((a, b) => full(a.l.leader).localeCompare(full(b.l.leader), 'it'));
+  const chips = activeChips(ui.f);
+  return `<h1>Grace Lab</h1>${DATA.demo ? '<p class="notice">Dati di esempio: i veri arriveranno dal foglio del censimento.</p>' : ''}
+  <div class="fbar"><button class="fbtn" data-open-filter aria-label="Filtri${chips.length ? `, ${chips.length} attivi` : ''}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtri${chips.length ? `<b>${chips.length}</b>` : ''}</button><span class="sub">${labs.length} ${labs.length === 1 ? 'Grace Lab' : 'Grace Lab'}${chips.length ? ` su ${all.length}` : ''}</span></div>
+  ${chips.length ? `<div class="chips">${chips.map(([k, t]) => `<button class="pill achip" data-clear="${k}" aria-label="Togli il filtro ${esc(t)}">${esc(t)} <span aria-hidden="true">✕</span></button>`).join('')}${chips.length > 1 ? '<button class="pill achip" data-clear="all">Azzera tutto</button>' : ''}</div>` : ''}
+  <div class="labs">${labs.map(({ l, s }) => `<button class="lab ${s.sex}" data-lab="${esc(l.id)}">
+    <span class="lab-top"><span class="av ${s.sex}">${esc(ini(l.leader))}</span><span style="flex:1;min-width:0"><span class="lab-name">${esc(full(l.leader))}</span><span class="sub" style="display:block">${esc([l.day, l.place].filter(Boolean).join(' · '))}</span></span></span>
+    <span class="lab-stats"><span class="st"><b>${s.n}</b><span>membri${s.neo ? ` · ${s.neo} ${s.neo === 1 ? 'neofita' : 'neofiti'}` : ''}</span></span><span class="st"><b>${fmt1(s.age)}</b><span>età media</span></span><span class="st"><b>${pctT(s.pct)}</b><span>frequenza</span></span></span>
+    <span class="bar" aria-hidden="true"><span style="width:${s.pct || 0}%"></span></span></button>`).join('') || `<div class="empty">${all.length ? 'Nessun Grace Lab con questi filtri' : 'Ancora nessun Grace Lab: compariranno con le risposte dei responsabili al form.'}</div>`}</div>${ui.filterOpen ? filterSheet() : ''}`;
+}
+function dots(m) {
+  if (m.neofita) return '<span class="tag">Neofita</span>';
+  const v = FREQ[m.freq] ? FREQ[m.freq][1] : null;
+  return `<span class="dots" role="img" aria-label="${v == null ? 'Frequenza non indicata' : `Frequenza ${FREQ[m.freq][0]}`}">${[25, 50, 75, 100].map((x) => `<span class="${v != null && v >= x ? 'on' : ''}"></span>`).join('')}</span>`;
+}
+function viewLab() {
+  const l = DATA.labs.find((x) => x.id === ui.lab);
+  if (!l) { ui.lab = null; return viewDb(); }
+  const s = stats(l);
+  const fact = (k, t, v) => `<div class="fact"><i>${ic(k)}</i><div><span>${t}</span><b>${esc(v || '—')}</b></div></div>`;
+  const ms = l.members.slice().sort((a, b) => (a.lastName || '').localeCompare(b.lastName || '', 'it'));
+  return `<button class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Grace Lab</button>
+  <h1>${esc(full(l.leader))}</h1>
+  <section class="hero">${ring(s.pct, 100, true)}<div><div class="big">${s.n} membri</div><div style="opacity:.8">${s.neo ? `di cui ${s.neo} ${s.neo === 1 ? 'neofita' : 'neofiti'} · ` : ''}${s.eff == null ? '' : `circa ${fmt1(s.eff)} presenti di solito`}</div></div></section>
+  <div class="facts">${fact('cal', 'Giorno', l.day)}${fact('pin', 'Luogo', l.place)}${fact('cake', 'Età media membri', s.age == null ? '' : `${fmt1(s.age)} anni`)}${fact('star', 'Staff senior', l.senior)}${fact('people', 'Gruppo', s.sex === 'M' ? 'Maschile' : s.sex === 'F' ? 'Femminile' : 'Da verificare')}${fact('pulse', 'Presenze effettive', s.eff == null ? '' : `${fmt1(s.eff)} su ${s.n}`)}</div>
+  <h2>Membri</h2>
+  <div class="card">${ms.map((m) => `<div class="row"><span class="av ${s.sex}" style="width:32px;height:32px;font-size:12px">${esc(ini(m))}</span><span class="n">${esc(full(m))}</span>${m.fromApp ? '<span class="tag newapp">Nuovo</span>' : ''}<span class="a">${ageOf(m) ? `${ageOf(m)} anni` : '—'}</span>${dots(m)}</div>`).join('') || '<div class="empty">Nessun membro</div>'}</div>
+  <button class="save" data-add-to="${esc(l.id)}">Inserisci un nuovo membro qui</button>`;
+}
+function viewNew() {
+  if (ui.done) return `<div class="done"><span class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><h2>${esc(ui.done.name)} è stato inserito</h2><p class="sub" style="margin:0">Nel Grace Lab di ${esc(ui.done.leader)}. Ora è anche nel censimento.</p><button class="save" style="width:100%" data-again>Inserisci un altro membro</button></div>`;
+  const f = ui.form;
+  const sugg = suggest(f);
+  const opts = DATA.labs.slice().sort((a, b) => full(a.leader).localeCompare(full(b.leader), 'it')).map((l) => { const s = stats(l); return `<option value="${esc(l.id)}" ${ui.chosen === l.id ? 'selected' : ''}>${esc(full(l.leader))} · ${s.sex === 'F' ? '♀' : '♂'} · ${esc(l.day || '')}</option>`; }).join('');
+  const chip = (type, name, value, label, cls) => `<label class="chip ${cls || ''}"><input type="${type}" name="${name}" value="${esc(value)}" ${String(f[name] || '') === value ? 'checked' : ''}><span>${label}</span></label>`;
+  if (!DATA.labs.length) return '<h1>Nuovo membro</h1><div class="done"><h2>Prima servono i Grace Lab</h2><p class="sub" style="margin:0">Si potranno inserire nuovi membri appena i responsabili avranno risposto al form.</p></div>';
+  return `<h1>Nuovo membro</h1>${DATA.demo ? '<p class="notice">Dati di esempio: il membro non viene salvato davvero.</p>' : ''}
+  <form class="form" id="nf" novalidate>
+  <div class="two"><label class="f">Nome<input name="firstName" autocomplete="off" value="${esc(f.firstName || '')}"></label><label class="f">Cognome<input name="lastName" autocomplete="off" value="${esc(f.lastName || '')}"></label></div>
+  <div class="grp"><span>Sesso</span><div class="chips">${chip('radio', 'sex', 'M', '♂ Maschio', 'm')}${chip('radio', 'sex', 'F', '♀ Femmina', 'f')}</div></div>
+  <div class="two"><label class="f">Data di nascita<input type="date" name="birth" value="${esc(f.birth || '')}"></label><label class="f">Telefono<input type="tel" inputmode="tel" name="phone" autocomplete="off" value="${esc(f.phone || '')}" placeholder="Facoltativo"></label></div>
+  <label class="check"><input type="checkbox" name="neofita" ${f.neofita !== false ? 'checked' : ''}>È un neofita</label>
+  ${f.neofita === false ? `<div class="grp"><span>Frequenza</span><div class="chips">${Object.entries(FREQ).map(([k, [t]]) => chip('radio', 'freq', k, t)).join('')}</div></div>` : ''}
+  <div class="grp"><span>Giorno preferito per il Grace Lab (facoltativo)</span><div class="chips">${DAYS.map((d) => chip('radio', 'day', d, d)).join('')}${f.day ? '<button type="button" class="pill" data-noday style="height:38px">Nessuno</button>' : ''}</div></div>
+  <div class="sugg"><h3>Grace Lab suggeriti</h3>${!f.sex ? '<p class="sub" style="margin:0">Scegli il sesso (e se puoi la data di nascita) per vedere i suggerimenti.</p>' : sugg.map((x, i) => `<button type="button" class="sg ${ui.chosen === x.l.id ? 'on' : ''}" data-pick="${esc(x.l.id)}"><span class="rank">${i + 1}</span><span class="t"><b>${esc(full(x.l.leader))}</b><span>Età media ${fmt1(x.s.age)} · ${x.s.eff == null ? `${x.s.n} membri` : `${fmt1(x.s.eff)} presenze su ${x.s.n}`} · ${x.dayOk ? `<span class="ok-day">${esc(x.l.day)} ✓</span>` : esc(x.l.day || '')}${x.l.place ? ` · ${esc(x.l.place)}` : ''}</span></span></button>`).join('') || '<p class="sub" style="margin:0">Nessun Grace Lab di questo sesso.</p>'}</div>
+  <label class="f">Responsabile (puoi sceglierne qualsiasi)<select name="lab"><option value="">Scegli il responsabile</option>${opts}</select></label>
+  ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
+  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Salvataggio…' : 'Inserisci nel Grace Lab'}</button>
+  </form>`;
+}
+function render() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
+  const el = document.getElementById('app');
+  if (!DATA) { el.innerHTML = `<p class="sub">${ui.error ? esc(ui.error) : 'Caricamento…'}</p>`; return; }
+  el.innerHTML = ui.tab === 'db' ? viewDb() : viewNew();
+}
+function readForm() {
+  const form = document.getElementById('nf');
+  if (!form) return;
+  const fd = new FormData(form);
+  Object.assign(ui.form, { firstName: fd.get('firstName'), lastName: fd.get('lastName'), sex: fd.get('sex') || '', birth: fd.get('birth'), phone: fd.get('phone'), neofita: !!fd.get('neofita'), freq: fd.get('freq') || '', day: fd.get('day') || ui.form.day || '' });
+  ui.chosen = fd.get('lab') || ui.chosen;
+}
+/* Ridisegna mantenendo il campo attivo */
+function rerender() {
+  const a = document.activeElement; const name = a && a.name; const pos = a && a.selectionStart;
+  render();
+  if (name && a.tagName === 'INPUT' && !['radio', 'checkbox'].includes(a.type)) { const n = document.querySelector(`[name="${name}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* date */ } } }
+}
+
+/* ---------- Eventi ---------- */
+document.addEventListener('click', (ev) => {
+  const t = ev.target;
+  const tab = t.closest('[data-tab]'); if (tab) { readForm(); ui.tab = tab.dataset.tab; ui.lab = null; render(); window.scrollTo(0, 0); return; }
+  if (t.closest('[data-open-filter]')) { ui.filterOpen = true; render(); updateFilterCount(); return; }
+  if (t.closest('[data-close-filter]')) { ui.filterOpen = false; render(); return; }
+  const ag = t.closest('[data-age]'); if (ag) { const form = document.getElementById('ff'); const [a, b] = ag.dataset.age.split('-'); const on = ag.classList.contains('on'); form.elements.ageMin.value = on ? '' : a; form.elements.ageMax.value = on ? '' : b; updateFilterCount(); return; }
+  if (t.closest('[data-reset-filter]')) { const form = document.getElementById('ff'); form.reset(); form.querySelector('[name="sex"][value="all"]').checked = true; form.elements.ageMin.value = ''; form.elements.ageMax.value = ''; form.elements.leader.value = ''; form.querySelectorAll('input[type="checkbox"]').forEach((x) => { x.checked = false; }); updateFilterCount(); return; }
+  const cl = t.closest('[data-clear]'); if (cl) { const k = cl.dataset.clear; const F = ui.f; if (k === 'sex' || k === 'all') F.sex = 'all'; if (k === 'age' || k === 'all') { F.ageMin = ''; F.ageMax = ''; } if (k === 'leader' || k === 'all') F.leader = ''; if (k === 'pct' || k === 'all') F.pct = []; if (k === 'size' || k === 'all') F.size = []; if (k === 'days' || k === 'all') F.days = []; render(); return; }
+  const lab = t.closest('[data-lab]'); if (lab) { ui.lab = lab.dataset.lab; render(); window.scrollTo(0, 0); return; }
+  if (t.closest('[data-back]')) { ui.lab = null; render(); return; }
+  const add = t.closest('[data-add-to]'); if (add) { ui.tab = 'new'; ui.chosen = add.dataset.addTo; ui.lab = null; ui.done = null; render(); window.scrollTo(0, 0); return; }
+  const pick = t.closest('[data-pick]'); if (pick) { readForm(); ui.chosen = pick.dataset.pick; render(); return; }
+  if (t.closest('[data-noday]')) { readForm(); ui.form.day = ''; render(); return; }
+  if (t.closest('[data-again]')) { ui.done = null; ui.form = {}; ui.chosen = ''; render(); return; }
+});
+/* Si ridisegna solo quando cambia qualcosa che tocca i suggerimenti: i campi di testo restano intatti */
+document.addEventListener('change', (ev) => {
+  if (ev.target.closest('#ff')) { updateFilterCount(); return; }
+  if (!ev.target.closest('#nf')) return;
+  readForm();
+  if (ev.target.name === 'day') ui.form.day = ev.target.value;
+  if (['sex', 'birth', 'day', 'neofita', 'freq', 'lab'].includes(ev.target.name)) rerender();
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && ui.filterOpen) { ui.filterOpen = false; render(); } });
+document.addEventListener('input', (ev) => { if (ev.target.closest('#ff')) updateFilterCount(); if (ev.target.closest('#nf') && ['firstName', 'lastName', 'phone'].includes(ev.target.name)) readForm(); });
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (ev.target.id === 'ff') { ui.f = readFilterForm(); ui.filterOpen = false; render(); return; }
+  readForm();
+  const f = ui.form;
+  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : !ui.chosen ? 'Scegli il responsabile.' : (!f.neofita && !f.freq) ? 'Scegli la frequenza oppure segna «È un neofita».' : '';
+  if (ui.error) { render(); return; }
+  const lab = DATA.labs.find((l) => l.id === ui.chosen);
+  const payload = { ...f, labId: ui.chosen };
+  const ok = (data) => { if (data) DATA = data; ui.saving = false; ui.done = { name: `${f.firstName} ${f.lastName}`.trim(), leader: full(lab.leader) }; render(); window.scrollTo(0, 0); };
+  if (useApi && !DATA.demo) {
+    ui.saving = true; render();
+    apiCall('POST', { action: 'add', member: payload }).then(ok).catch((e) => { ui.saving = false; ui.error = (e && e.message) || 'Salvataggio non riuscito. Riprova.'; render(); });
+    return;
+  }
+  if (DATA.demo || !hasServer) { lab.members.push({ id: 'demo' + Date.now(), firstName: f.firstName, lastName: f.lastName, birth: f.birth, sex: f.sex, neofita: f.neofita, freq: f.freq, fromApp: true }); ok(); return; }
+  ui.saving = true; render();
+  google.script.run.withSuccessHandler(ok).withFailureHandler((e) => { ui.saving = false; ui.error = (e && e.message) || 'Salvataggio non riuscito. Riprova.'; render(); }).addMember(payload);
+});
+
+/* ---------- Avvio ---------- */
+if (hasServer) {
+  /* Online: mai dati di esempio, così nessuno inserisce membri che non vengono salvati */
+  google.script.run.withSuccessHandler((d) => { DATA = d && d.labs ? d : { labs: [] }; render(); })
+    .withFailureHandler((e) => { ui.error = `Non riesco a leggere il foglio del censimento: ${(e && e.message) || 'errore sconosciuto'}. Riprova tra poco.`; render(); }).getCensus();
+} else if (useApi) {
+  apiCall('GET').then((d) => { DATA = d && d.labs ? d : { labs: [] }; render(); })
+    .catch((e) => { ui.error = `Non riesco a leggere il censimento: ${(e && e.message) || 'errore di rete'}. Ricarica la pagina tra poco.`; render(); });
+} else { DATA = DEMO; render(); }
+</script>
+</body>
+</html>
