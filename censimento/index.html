@@ -37,6 +37,7 @@ label.f input:focus, label.f textarea:focus { outline: 2px solid var(--ink); out
 .done b { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
 .tick { color: var(--ok); }
 .notice { margin: 0; padding: 10px 14px; border-radius: 12px; background: #FFF4E5; font-size: 13px; }
+.res { margin-bottom: 8px; text-align: left; padding: 0 16px; text-transform: none; letter-spacing: 0; font-size: 15px; }
 .dup { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFF1EA; border: 1.5px solid var(--acc); }
 .dup b { font-size: 16px; font-weight: 800; } .dup span { font-size: 14px; color: #55555B; } .dup .save { height: 50px; background: var(--acc); }
 #lf { display: flex; flex-direction: column; gap: 30px; }
@@ -72,7 +73,8 @@ const full = (p) => `${p.firstName || ''} ${p.lastName || ''}`.trim();
 const DEMO = { labs: [{ id: 'marco-esempio', sex: 'M', leader: { firstName: 'Marco', lastName: 'Esempio', sex: 'M', birth: '1999-04-10' }, day: 'Giovedì', place: 'Chiesa', senior: 'Paolo', members: [{ firstName: 'Luca', lastName: 'Bianchi', birth: '2010-02-01', freq: 'sempre' }, { firstName: 'Tommaso', lastName: 'Verdi', neofita: true }, { firstName: 'Kevin', lastName: 'Rizzo', neofita: true, fromApp: true }] }] };
 let LABS = null;
 const empty = () => ({ editId: '', leader: {}, day: '', place: '', senior: '', members: [{}], extras: [] });
-const ui = { mode: 'start', d: empty(), error: '', saving: false, done: null, pick: '', loadErr: '' };
+const EDIT_PARAM = new URLSearchParams(location.search).get('edit') || '';
+const ui = { admin: !!EDIT_PARAM, mode: EDIT_PARAM ? 'loading' : 'start', d: empty(), error: '', saving: false, done: null, pick: '', loadErr: '' };
 let draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { draft = null; }
 const saveDraft = () => { draft = JSON.parse(JSON.stringify(ui.d)); try { localStorage.setItem(DRAFT, JSON.stringify(ui.d)); } catch (e) { /* facoltativo */ } };
 const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch (e) { /* facoltativo */ } draft = null; };
@@ -81,7 +83,7 @@ function api(method, payload) {
   const opt = method === 'POST' ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' } : { redirect: 'follow' };
   return fetch(method === 'POST' ? apiBase() : apiBase() + '?api=census', opt).then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error || 'Errore'); return j.data; });
 }
-const head = (title, back) => `<header>${back ? '<button class="back" data-home>‹ Inizio</button>' : '<span class="k">PDG Young · Grace Lab</span>'}<h1>${title}</h1></header>`;
+const head = (title, back) => `<header>${back ? `<button class="back" data-home>‹ ${ui.admin ? 'Gestione' : 'Inizio'}</button>` : '<span class="k">PDG Young · Grace Lab</span>'}<h1>${title}</h1></header>`;
 
 function viewStart() {
   const labs = (LABS || []).slice().sort((a, b) => full(a.leader).localeCompare(full(b.leader), 'it'));
@@ -91,10 +93,18 @@ function viewStart() {
   ${draft ? `<section class="sec"><h2>Hai una bozza</h2><p class="hint">${esc(full(draft.leader || {}) || 'Senza nome')} · ${(draft.members || []).filter((m) => m.firstName).length} membri</p><button class="save" data-resume>Continua la bozza</button></section>` : ''}
   <section class="sec"><h2>Primo inserimento</h2><p class="hint">È la prima volta che compili il censimento.</p><button class="${draft ? 'ghost' : 'save'}" data-new>Inserisci il tuo Grace Lab</button></section>
   <section class="sec"><h2>Aggiorna</h2><p class="hint"><b>Solo se hai già inviato il tuo Grace Lab</b> con questo modulo e vuoi correggere qualcosa o aggiungere qualcuno. Se è la prima volta, usa «Inserisci il tuo Grace Lab» qui sopra.</p>
-  ${LABS == null ? `<p class="hint">${ui.loadErr ? esc(ui.loadErr) : 'Carico i Grace Lab…'}</p>` : labs.length ? `<label class="f"><span class="k">Il tuo nome (compare solo se hai già inviato)</span><select id="pick"><option value="">Scegli…</option>${labs.map((l) => `<option value="${esc(l.id)}" ${ui.pick === l.id ? 'selected' : ''}>${esc(full(l.leader))}</option>`).join('')}</select></label><button class="ghost" data-edit>Aggiorna il mio Grace Lab</button>` : '<p class="hint">Nessun Grace Lab ancora inserito.</p>'}
+  ${LABS == null ? `<p class="hint">${ui.loadErr ? esc(ui.loadErr) : 'Carico i Grace Lab…'}</p>` : `<label class="f"><span class="k">Cerca il tuo nome</span><input id="q" type="search" autocomplete="off" placeholder="Nome e cognome" value="${esc(ui.q || '')}"></label><div id="res">${results()}</div>`}
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}</section>`;
 }
 
+/* Ricerca: si vede solo chi corrisponde a quello che scrivi (almeno 3 lettere), mai l'elenco completo */
+function results() {
+  const words = (ui.q || '').trim().split(/\s+/).map(norm).filter(Boolean);
+  if (words.join('').length < 3) return '<p class="hint">Scrivi almeno 3 lettere del tuo nome o cognome.</p>';
+  const found = (LABS || []).filter((l) => { const n = norm(l.leader.firstName) + ' ' + norm(l.leader.lastName); const c = n.replace(/ /g, ''); return words.every((w) => n.split(' ').some((x) => x.startsWith(w)) || c.includes(w)); }).slice(0, 5);
+  if (!found.length) return '<p class="hint">Nessun Grace Lab trovato con questo nome. Se è la prima volta, usa «Inserisci il tuo Grace Lab» qui sopra.</p>';
+  return found.map((l) => `<button type="button" class="ghost res" data-editid="${esc(l.id)}">Aggiorna il Grace Lab di ${esc(full(l.leader))}</button>`).join('');
+}
 function viewForm() {
   const d = ui.d, L = d.leader;
   const chip = (name, value, label, checked, cls) => `<label class="chip ${cls || ''}"><input type="radio" name="${name}" value="${esc(value)}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
@@ -124,16 +134,15 @@ function viewForm() {
   <p class="hint">I ragazzi che seguono il tuo Grace Lab (stesso sesso tuo). Se uno è appena arrivato, segna «Neofita».</p>
   ${d.members.map(mem).join('')}
   <button type="button" class="addm" data-addm>+ Aggiungi membro</button>
-  ${d.extras.length ? `<div class="ro"><span class="k">Già inseriti dal responsabile inserimenti · restano</span>${d.extras.map((m) => `<span>${esc(full(m))}</span>`).join('')}</div>` : ''}
   </section>
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
   <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Invio…' : d.editId ? 'Salva le modifiche' : 'Invia il Grace Lab'}</button>
   </form>`;
 }
 function viewDone() {
-  return `${head('Grazie!')}<section class="sec done"><span class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><b>${esc(ui.done.name)}</b><span class="k">Grace Lab salvato · ${ui.done.n} ${ui.done.n === 1 ? 'membro' : 'membri'}</span><p class="hint" style="margin:0">Se devi correggere qualcosa, riapri questo link e scegli «Aggiorna».</p><button class="ghost" data-home>Torna all'inizio</button></section>`;
+  return `${head('Grazie!')}<section class="sec done"><span class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><b>${esc(ui.done.name)}</b><span class="k">Grace Lab salvato · ${ui.done.n} ${ui.done.n === 1 ? 'membro' : 'membri'}</span><p class="hint" style="margin:0">Se devi correggere qualcosa, riapri questo link e scegli «Aggiorna».</p><button class="ghost" data-home>${ui.admin ? 'Torna alla gestione' : "Torna all'inizio"}</button></section>`;
 }
-function render() { document.getElementById('app').innerHTML = ui.mode === 'form' ? viewForm() : ui.mode === 'done' ? viewDone() : viewStart(); }
+function render() { document.getElementById('app').innerHTML = ui.mode === 'loading' ? `${head('Grace Lab', true)}<p class="hint">${esc(ui.loadErr || 'Carico…')}</p>` : ui.mode === 'form' ? viewForm() : ui.mode === 'done' ? viewDone() : viewStart(); }
 
 function read() {
   const form = document.getElementById('lf'); if (!form) return;
@@ -149,8 +158,8 @@ function read() {
 /* Apre l'aggiornamento di un Grace Lab già inviato. Se arriva da un nuovo inserimento con lo stesso nome,
    tiene quello che era già stato scritto: dati personali compilati e membri non ancora presenti. */
 function openEdit(l, typed) {
-  const own = l.members.filter((m) => !m.fromApp).map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth || '', freq: m.freq || '', neofita: !!m.neofita }));
-  const d = { editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, day: l.day || '', place: l.place || '', senior: l.senior || '', members: own, extras: l.members.filter((m) => m.fromApp) };
+  const own = l.members.map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth || '', freq: m.freq || '', neofita: !!m.neofita }));
+  const d = { editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, day: l.day || '', place: l.place || '', senior: l.senior || '', members: own, extras: [] };
   if (typed) {
     ['sex', 'birth', 'phone', 'email'].forEach((k) => { if (typed.leader[k]) d.leader[k] = typed.leader[k]; });
     ['day', 'place', 'senior'].forEach((k) => { if (typed[k]) d[k] = typed[k]; });
@@ -176,15 +185,12 @@ function openForm(d) { if (!d.editId) ui.merged = false; ui.d = d; ui.mode = 'fo
 
 document.addEventListener('click', (ev) => {
   const t = ev.target;
+  if (t.closest('[data-home]') && ui.admin) { history.back(); return; }
   if (t.closest('[data-home]')) { read(); ui.mode = 'start'; ui.error = ''; render(); window.scrollTo(0, 0); return; }
   if (t.closest('[data-new]')) { clearDraft(); openForm(empty()); return; }
   if (t.closest('[data-resume]')) { const d = Object.assign(empty(), draft); if (!d.members.length) d.members = [{}]; openForm(d); return; }
-  if (t.closest('[data-edit]')) {
-    const id = (document.getElementById('pick') || {}).value; ui.pick = id;
-    const l = (LABS || []).find((x) => x.id === id);
-    if (!l) { ui.error = 'Scegli il tuo nome.'; render(); return; }
-    clearDraft(); openEdit(l); return;
-  }
+  const ed = t.closest('[data-editid]');
+  if (ed) { const l = (LABS || []).find((x) => x.id === ed.dataset.editid); if (l) { clearDraft(); openEdit(l); } return; }
   const go = t.closest('[data-goedit]');
   if (go) { read(); const l = (LABS || []).find((x) => x.id === go.dataset.goedit); if (l) { const typed = ui.d; clearDraft(); openEdit(l, typed); } return; }
   if (t.closest('[data-addm]')) { read(); ui.d.members.push({}); render(); const ins = document.querySelectorAll('[data-k="firstName"]'); if (ins.length) ins[ins.length - 1].focus(); return; }
@@ -193,7 +199,7 @@ document.addEventListener('click', (ev) => {
 });
 function updateDup() { const box = document.getElementById('dup'); if (!box || ui.d.editId) return; const html = dupBox(existingLab(ui.d.leader)); if (box.innerHTML !== html) box.innerHTML = html; }
 document.addEventListener('change', (ev) => { if (ev.target.closest('#lf')) { read(); if (ev.target.dataset.l === 'firstName' || ev.target.dataset.l === 'lastName') updateDup(); } });
-document.addEventListener('input', (ev) => { if (ev.target.closest('#lf')) read(); });
+document.addEventListener('input', (ev) => { if (ev.target.closest('#lf')) read(); if (ev.target.id === 'q') { ui.q = ev.target.value; document.getElementById('res').innerHTML = results(); } });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault(); read();
   const d = ui.d, L = d.leader;
@@ -216,9 +222,9 @@ document.addEventListener('submit', (ev) => {
   api('POST', { action: 'lab', lab: payload }).then(fin).catch((e) => { ui.saving = false; ui.error = (e && e.message) || 'Invio non riuscito. Riprova.'; render(); });
 });
 function load() {
-  if (!online) { LABS = DEMO.labs; render(); return; }
-  api('GET').then((data) => { LABS = data.labs || []; ui.loadErr = ''; if (ui.mode === 'start') render(); })
-    .catch(() => { ui.loadErr = 'Non riesco a caricare i Grace Lab: puoi comunque fare un nuovo inserimento.'; if (ui.mode === 'start') render(); });
+  if (!online) { LABS = DEMO.labs; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } render(); return; }
+  api('GET').then((data) => { LABS = data.labs || []; ui.loadErr = ''; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } if (ui.mode === 'start' || ui.mode === 'loading') render(); })
+    .catch(() => { ui.loadErr = 'Non riesco a caricare i Grace Lab: puoi comunque fare un nuovo inserimento.'; if (ui.mode === 'start' || ui.mode === 'loading') render(); });
 }
 render(); load();
 </script>

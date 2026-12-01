@@ -53,6 +53,10 @@ h2 { margin: 0; font-size: 24px; line-height: 28px; font-weight: 800; letter-spa
 .ring text { font-family: 'Inter Tight', sans-serif; }
 .save { width: 100%; height: 56px; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; cursor: pointer; }
 .save[disabled] { opacity: .5; }
+.lab-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: -10px; }
+.lab-actions a, .lab-actions button { display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 16px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.lab-actions a { border: 2px solid var(--ink); color: var(--ink); background: #FFFFFF; }
+.lab-actions button { border: 2px solid #E5484D; color: #E5484D; background: #FFFFFF; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 label.f { display: flex; flex-direction: column; gap: 6px; }
 label.f input, label.f select { min-height: 48px; width: 100%; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 17px; font-weight: 600; }
@@ -265,6 +269,11 @@ function dots(m) {
   const v = FREQ[m.freq] ? FREQ[m.freq][1] : null;
   return `<span class="pct">${v == null ? '—' : `${v}%`}</span>`;
 }
+/* La modifica usa lo stesso modulo dei responsabili, aperto direttamente su questo Grace Lab */
+function censusEditUrl(id) {
+  const base = /^https?:$/.test(location.protocol) ? 'https://gltlatorre.github.io/gracelab/censimento/' : 'censimento/index.html';
+  return `${base}?edit=${encodeURIComponent(id)}`;
+}
 function viewLab() {
   const l = DATA.labs.find((x) => x.id === ui.lab);
   if (!l) { ui.lab = null; return viewDb(); }
@@ -278,7 +287,8 @@ function viewLab() {
   <section class="sec"><div class="sec-h"><h2>Gruppo</h2></div>${kv('Giorno', l.day)}${kv('Luogo', l.place)}${kv('Età media', s.age == null ? '' : `${fmt1(s.age)} anni`)}${kv('Sesso', s.sex === 'M' ? 'Maschile' : s.sex === 'F' ? 'Femminile' : 'Da verificare')}</section>
   <section class="sec"><div class="sec-h"><h2>Membri</h2><span class="k">Frequenza</span></div>
   ${ms.map((m) => { const v = !m.neofita && FREQ[m.freq] ? FREQ[m.freq][1] : 0; return `<div class="mem"><div class="mem-top"><b>${esc(full(m))}</b>${m.fromApp ? '<span class="k">Nuovo</span>' : ''}${dots(m)}</div><div class="mem-bot"><span class="k">${ageOf(m) ? `${ageOf(m)} anni` : '—'}</span><span class="mbar"><span style="width:${v}%"></span></span></div></div>`; }).join('') || '<div class="empty">Nessun membro</div>'}</section>
-  <button class="save" data-add-to="${esc(l.id)}">Inserisci un nuovo membro qui</button>`;
+  <button class="save" data-add-to="${esc(l.id)}">Inserisci un nuovo membro qui</button>
+  <div class="lab-actions"><a href="${censusEditUrl(l.id)}">Modifica</a><button type="button" data-rmlab="${esc(l.id)}">Rimuovi</button></div>`;
 }
 function viewQueue() {
   const q = DATA.queue || [];
@@ -348,6 +358,15 @@ document.addEventListener('click', (ev) => {
   const add = t.closest('[data-add-to]'); if (add) { ui.tab = 'new'; ui.formOpen = true; ui.queueId = ''; ui.form = {}; ui.chosen = add.dataset.addTo; ui.lab = null; ui.done = null; render(); window.scrollTo(0, 0); return; }
   const pick = t.closest('[data-pick]'); if (pick) { readForm(); ui.chosen = pick.dataset.pick; render(); return; }
   if (t.closest('[data-noday]')) { readForm(); ui.form.day = ''; render(); return; }
+  const rl = t.closest('[data-rmlab]');
+  if (rl) {
+    const l = DATA.labs.find((x) => x.id === rl.dataset.rmlab); if (!l) return;
+    if (!confirm(`Rimuovere il Grace Lab di ${full(l.leader)} (${l.members.length} membri) dal censimento?\n\nSul foglio resta tutto come storico: si può ripristinare reinviandolo.`)) return;
+    const after = (d) => { if (d) DATA = d; ui.lab = null; render(); window.scrollTo(0, 0); };
+    if (useApi && !DATA.demo) { rl.disabled = true; rl.textContent = 'Rimozione…'; apiCall('POST', { action: 'removeLab', id: l.id }).then(after).catch((e) => { alert((e && e.message) || 'Non riuscito'); render(); }); }
+    else { DATA.labs = DATA.labs.filter((x) => x.id !== l.id); after(); }
+    return;
+  }
   if (t.closest('[data-again]')) { ui.done = null; ui.form = {}; ui.chosen = ''; ui.queueId = ''; ui.formOpen = false; render(); return; }
   if (t.closest('[data-newperson]')) { ui.formOpen = true; ui.queueId = ''; ui.form = {}; ui.chosen = ''; ui.error = ''; render(); window.scrollTo(0, 0); return; }
   if (t.closest('[data-closeform]')) { ui.formOpen = false; ui.queueId = ''; ui.form = {}; ui.chosen = ''; ui.error = ''; render(); window.scrollTo(0, 0); return; }
@@ -400,6 +419,8 @@ if (hasServer) {
   apiCall('GET').then((d) => { DATA = d && d.labs ? d : { labs: [] }; render(); })
     .catch((e) => { ui.error = `Non riesco a leggere il censimento: ${(e && e.message) || 'errore di rete'}. Ricarica la pagina tra poco.`; render(); });
 } else { DATA = DEMO; render(); }
+/* Tornando indietro dalla modifica, rilegge i dati aggiornati */
+window.addEventListener('pageshow', (ev) => { if (ev.persisted && useApi && !hasServer) apiCall('GET').then((d) => { if (d && d.labs) { DATA = d; render(); } }).catch(() => {}); });
 </script>
 </body>
 </html>
