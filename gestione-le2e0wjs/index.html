@@ -112,6 +112,10 @@ header h1 + .k { display: block; margin-top: 14px; }
 <button type="button" data-tab="new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7 1.4 0 2.7.4 3.8 1.1"/><path d="M18 14v6M15 17h6"/></svg>Nuovo membro<b class="tbadge" id="qbadge" hidden></b></button>
 </nav>
 <script>
+/* Ruolo: 'admin' (Gian, tutto) oppure 'inserimenti' (responsabile inserimenti: i Grace Lab si guardano soltanto,
+   in «Nuovo membro» inserisce le persone della lista o ne aggiunge di nuove). La copia per gli inserimenti imposta window.APP_ROLE. */
+const ROLE = window.APP_ROLE === 'inserimenti' ? 'inserimenti' : 'admin';
+const CAN_EDIT_LABS = ROLE === 'admin';
 /* ---------- Dati ---------- */
 const FREQ = { sempre: ['Sempre', 100], spesso: ['Spesso', 75], avolte: ['A volte', 50], raramente: ['Raramente', 25], mai: ['Mai', 0] };
 /* Giorni proposti dal form per il Grace Lab; «Altro» comprende qualsiasi altro giorno */
@@ -292,8 +296,8 @@ function viewLab() {
   <section class="sec"><div class="sec-h"><h2>Gruppo</h2></div>${kv('Giorno', l.day)}${kv('Luogo', l.place)}${kv('Età media', s.age == null ? '' : `${fmt1(s.age)} anni`)}${kv('Sesso', s.sex === 'M' ? 'Maschile' : s.sex === 'F' ? 'Femminile' : 'Da verificare')}</section>
   <section class="sec"><div class="sec-h"><h2>Membri</h2><span class="k">Frequenza</span></div>
   ${ms.map((m) => { const v = !m.neofita && FREQ[m.freq] ? FREQ[m.freq][1] : 0; return `<div class="mem"><div class="mem-top"><b>${esc(full(m))}</b>${m.fromApp ? '<span class="k">Nuovo</span>' : ''}${dots(m)}</div><div class="mem-bot"><span class="k">${ageOf(m) ? `${ageOf(m)} anni` : '—'}</span><span class="mbar"><span style="width:${v}%"></span></span></div></div>`; }).join('') || '<div class="empty">Nessun membro</div>'}</section>
-  <button class="save" data-add-to="${esc(l.id)}">Inserisci un nuovo membro qui</button>
-  <div class="lab-actions"><a href="${censusEditUrl(l.id)}">Modifica</a><button type="button" data-rmlab="${esc(l.id)}">Rimuovi</button></div>`;
+  ${CAN_EDIT_LABS ? `<button class="save" data-add-to="${esc(l.id)}">Inserisci un nuovo membro qui</button>
+  <div class="lab-actions"><a href="${censusEditUrl(l.id)}">Modifica</a><button type="button" data-rmlab="${esc(l.id)}">Rimuovi</button></div>` : ''}`;
 }
 function viewQueue() {
   const q = DATA.queue || [];
@@ -363,7 +367,7 @@ document.addEventListener('click', (ev) => {
   const add = t.closest('[data-add-to]'); if (add) { ui.tab = 'new'; ui.formOpen = true; ui.queueId = ''; ui.form = {}; ui.chosen = add.dataset.addTo; ui.lab = null; ui.done = null; render(); window.scrollTo(0, 0); return; }
   const pick = t.closest('[data-pick]'); if (pick) { readForm(); ui.chosen = pick.dataset.pick; render(); return; }
   if (t.closest('[data-noday]')) { readForm(); ui.form.day = ''; render(); return; }
-  const rl = t.closest('[data-rmlab]');
+  const rl = CAN_EDIT_LABS && t.closest('[data-rmlab]');
   if (rl) {
     const l = DATA.labs.find((x) => x.id === rl.dataset.rmlab); if (!l) return;
     if (!confirm(`Rimuovere il Grace Lab di ${full(l.leader)} (${l.members.length} membri) dal censimento?\n\nSul foglio resta tutto come storico: si può ripristinare reinviandolo.`)) return;
