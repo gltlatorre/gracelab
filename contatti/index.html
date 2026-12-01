@@ -64,7 +64,7 @@ function view() {
   <div class="two"><label class="f"><span class="k">Data di nascita</span><input type="date" name="birth" value="${esc(f.birth || '')}"></label><label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" name="phone" autocomplete="off" value="${esc(f.phone || '')}" placeholder="Es. 333 123 4567"></label></div>
   <div class="grp"><span class="k">Giorno preferito (facoltativo)</span><div class="chips">${DAYS.map((d) => chip('day', d, d)).join('')}</div></div>
   <label class="f"><span class="k">Note (facoltativo)</span><textarea name="note" placeholder="Dove l'avete conosciuto, chi l'ha invitato, interessi…">${esc(f.note || '')}</textarea></label></section>
-  <section class="sec"><h2>Chi lo segnala</h2><label class="f"><span class="k">Il tuo nome</span><input name="by" autocomplete="name" value="${esc(f.by != null ? f.by : by)}"></label></section>
+  <section class="sec"><h2>Chi lo segnala</h2><label class="f"><span class="k">Il tuo nome · obbligatorio</span><input name="by" required autocomplete="name" value="${esc(f.by != null ? f.by : by)}"></label></section>
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
   <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Invio…' : 'Invia al responsabile'}</button>
   </form>`;
@@ -74,7 +74,7 @@ function read() { const fd = new FormData(document.getElementById('cf')); ['firs
 document.addEventListener('submit', async (ev) => {
   ev.preventDefault(); read();
   const f = ui.f;
-  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : (!f.birth && !f.phone) ? 'Inserisci almeno la data di nascita o il telefono.' : '';
+  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : (!f.birth && !f.phone) ? 'Inserisci almeno la data di nascita o il telefono.' : !f.by ? 'Scrivi il tuo nome.' : '';
   if (ui.error) { render(); return; }
   try { localStorage.setItem('contatti.by', f.by); } catch (e) { /* facoltativo */ }
   const name = `${f.firstName} ${f.lastName}`;
