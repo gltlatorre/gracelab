@@ -61,6 +61,10 @@ label.f select { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; b
 .chk { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 
 .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .brand .logo { display: block; height: 34px; width: auto; } .brand .k { padding-left: 12px; border-left: 1.5px solid #E4E4E7; }
+/* iPhone: il campo data ha una larghezza minima propria e sforava la colonna sovrapponendosi al campo accanto */
+.two > * { min-width: 0; }
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 </style>
 </head>
 <body>
