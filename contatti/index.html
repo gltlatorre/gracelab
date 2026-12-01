@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuovi arrivati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #0A0A0A; --muted: #9A9A9F; --soft: #F4F4F5; --acc: #FF4F00; --m: #2563EB; --f: #E83E8C; --ok: #1E9E52; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #FFFFFF; overflow-x: clip; }
+body { color: var(--ink); font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { font: inherit; color: inherit; }
+main { max-width: 560px; margin: 0 auto; padding: 24px 20px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 30px; }
+.k { display: block; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: 50px; line-height: 48px; font-weight: 800; letter-spacing: -2.2px; }
+h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.7px; }
+.intro { margin: 8px 0 0; font-size: 15px; color: #55555B; }
+.sec { display: flex; flex-direction: column; gap: 18px; border-top: 2.5px solid var(--ink); padding-top: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label.f { display: flex; flex-direction: column; gap: 6px; }
+label.f input, label.f textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--soft); font-size: 17px; font-weight: 600; }
+label.f textarea { min-height: 90px; font-weight: 500; resize: vertical; }
+label.f input::placeholder, label.f textarea::placeholder { color: #B0B0B5; font-weight: 500; }
+label.f input:focus, label.f textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.grp { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; } .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 12px; background: var(--soft); font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
+.chip input:checked + span { background: var(--ink); color: #FFFFFF; } .chip.m input:checked + span { background: var(--m); } .chip.f input:checked + span { background: var(--f); }
+.chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.save { width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; cursor: pointer; }
+.save[disabled] { opacity: .5; }
+.err { margin: 0; color: #D64000; font-weight: 600; }
+.done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.done b { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.tick { color: var(--ok); }
+.notice { margin: 0; padding: 10px 14px; border-radius: 12px; background: #FFF4E5; font-size: 13px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec';
+const apiBase = () => window.API_OVERRIDE || API_URL;
+const online = /^https?:$/.test(location.protocol) || window.FORCE_API;
+const DAYS = ['Giovedì', 'Venerdì', 'Sabato', 'Altro'];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let by = ''; try { by = localStorage.getItem('contatti.by') || ''; } catch (e) { /* facoltativo */ }
+const ui = { saving: false, error: '', done: null, f: {} };
+function view() {
+  if (ui.done) return `<header><span class="k">PDG Young · Team contatti</span><h1>Grazie!</h1></header>
+  <section class="sec done"><span class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><b>${esc(ui.done)}</b><span class="k">È nella lista: il responsabile lo inserirà in un Grace Lab</span>
+  <button class="save" data-again>Segnala un'altra persona</button></section>`;
+  const f = ui.f;
+  const chip = (name, value, label, cls) => `<label class="chip ${cls || ''}"><input type="radio" name="${name}" value="${esc(value)}" ${f[name] === value ? 'checked' : ''}><span>${label}</span></label>`;
+  return `<header><span class="k">PDG Young · Team contatti</span><h1>Nuovo<br>arrivato</h1><p class="intro">Inserisci i dati di una persona nuova. Arriverà al responsabile, che la inserirà in un Grace Lab.</p></header>
+  ${online ? '' : '<p class="notice">Pagina di prova: i dati non vengono salvati.</p>'}
+  <form id="cf" novalidate>
+  <section class="sec"><h2>Persona</h2>
+  <div class="two"><label class="f"><span class="k">Nome</span><input name="firstName" autocomplete="off" value="${esc(f.firstName || '')}"></label><label class="f"><span class="k">Cognome</span><input name="lastName" autocomplete="off" value="${esc(f.lastName || '')}"></label></div>
+  <div class="grp"><span class="k">Sesso</span><div class="chips">${chip('sex', 'M', '♂ Maschio', 'm')}${chip('sex', 'F', '♀ Femmina', 'f')}</div></div>
+  <div class="two"><label class="f"><span class="k">Data di nascita</span><input type="date" name="birth" value="${esc(f.birth || '')}"></label><label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" name="phone" autocomplete="off" value="${esc(f.phone || '')}" placeholder="Es. 333 123 4567"></label></div>
+  <div class="grp"><span class="k">Giorno preferito (facoltativo)</span><div class="chips">${DAYS.map((d) => chip('day', d, d)).join('')}</div></div>
+  <label class="f"><span class="k">Note (facoltativo)</span><textarea name="note" placeholder="Dove l'avete conosciuto, chi l'ha invitato, interessi…">${esc(f.note || '')}</textarea></label></section>
+  <section class="sec"><h2>Chi lo segnala</h2><label class="f"><span class="k">Il tuo nome</span><input name="by" autocomplete="name" value="${esc(f.by != null ? f.by : by)}"></label></section>
+  ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
+  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Invio…' : 'Invia al responsabile'}</button>
+  </form>`;
+}
+function render() { document.getElementById('app').innerHTML = view(); }
+function read() { const fd = new FormData(document.getElementById('cf')); ['firstName', 'lastName', 'sex', 'birth', 'phone', 'day', 'note', 'by'].forEach((k) => { ui.f[k] = (fd.get(k) || '').trim(); }); }
+document.addEventListener('submit', async (ev) => {
+  ev.preventDefault(); read();
+  const f = ui.f;
+  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : (!f.birth && !f.phone) ? 'Inserisci almeno la data di nascita o il telefono.' : '';
+  if (ui.error) { render(); return; }
+  try { localStorage.setItem('contatti.by', f.by); } catch (e) { /* facoltativo */ }
+  const name = `${f.firstName} ${f.lastName}`;
+  if (!online) { ui.done = name; ui.f = {}; render(); return; }
+  ui.saving = true; render();
+  try {
+    const res = await fetch(apiBase(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'contact', contact: f }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Errore');
+    ui.done = name; ui.f = {}; ui.error = '';
+  } catch (e) { ui.error = `Invio non riuscito: ${(e && e.message) || 'errore di rete'}. Riprova.`; }
+  ui.saving = false; render(); window.scrollTo(0, 0);
+});
+document.addEventListener('click', (ev) => { if (ev.target.closest('[data-again]')) { ui.done = null; render(); } });
+document.addEventListener('change', (ev) => { if (ev.target.closest('#cf')) read(); });
+render();
+</script>
+</body>
+</html>
