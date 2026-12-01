@@ -67,6 +67,9 @@ label.f input:focus, label.f select:focus { outline: 2px solid var(--ink); outli
 .sg .rank { width: 30px; font-size: 44px; line-height: 40px; font-weight: 800; letter-spacing: -2px; color: #D4D4D8; } .sg.on .rank { color: var(--acc); }
 .sg .t { flex: 1; display: flex; flex-direction: column; gap: 3px; } .sg .t > b { font-size: 19px; font-weight: 800; letter-spacing: -.4px; } .ok { color: var(--ok); }
 #nf { display: flex; flex-direction: column; gap: 32px; }
+header h1 + .k { display: block; margin-top: 14px; }
+.hrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.plus { flex-shrink: 0; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; cursor: pointer; }
 .qrow { display: flex; align-items: center; gap: 8px; } .qrow.on .qmain { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 .qmain { flex: 1; display: flex; align-items: center; gap: 14px; padding: 8px 0; border: 0; background: none; text-align: left; cursor: pointer; min-width: 0; }
 .qt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .qt > b { font-size: 18px; font-weight: 700; } .qn { font-size: 13px; color: #55555B; }
@@ -162,7 +165,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const full = (p) => `${p.firstName || ''} ${p.lastName || ''}`.trim();
 const ini = (p) => ((p.firstName || '').charAt(0) + (p.lastName || '').charAt(0)).toUpperCase() || '?';
 const ring = (v, size, acc) => { const w = size > 80 ? 10 : 7, r = size / 2 - w / 2 - 1, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, (v || 0) / 100)); return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Frequenza ${pctT(v)}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#F0F0F0" stroke-width="${w}"/>${v == null ? '' : `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${acc ? '#FF4F00' : '#0A0A0A'}" stroke-width="${w}" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`}<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="${size / 4.4}" font-weight="700" fill="#0A0A0A">${pctT(v)}</text></svg>`; };
-const ICON = { filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', check: '<path d="M5 13l4 4L19 7"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', cake: '<path d="M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 17c2.3 1.3 4.7 1.3 7 0s4.7-1.3 7 0"/><path d="M12 13V9"/>', people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c3 0 6 1.9 6 5.5"/>', pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
+const ICON = { plus: '<path d="M12 5v14M5 12h14"/>', filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', check: '<path d="M5 13l4 4L19 7"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>', pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', cake: '<path d="M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 17c2.3 1.3 4.7 1.3 7 0s4.7-1.3 7 0"/><path d="M12 13V9"/>', people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c3 0 6 1.9 6 5.5"/>', pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>' };
 const ic = (k, sz) => `<svg width="${sz || 20}" height="${sz || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
 /* Suggerimenti: stesso sesso, età media più vicina, più spazio (presenze effettive basse), giorno preferito */
@@ -276,18 +279,24 @@ function viewLab() {
   ${ms.map((m) => { const v = !m.neofita && FREQ[m.freq] ? FREQ[m.freq][1] : 0; return `<div class="mem"><div class="mem-top"><b>${esc(full(m))}</b>${m.fromApp ? '<span class="k">Nuovo</span>' : ''}${dots(m)}</div><div class="mem-bot"><span class="k">${ageOf(m) ? `${ageOf(m)} anni` : '—'}</span><span class="mbar"><span style="width:${v}%"></span></span></div></div>`; }).join('') || '<div class="empty">Nessun membro</div>'}</section>
   <button class="save" data-add-to="${esc(l.id)}">Inserisci un nuovo membro qui</button>`;
 }
+function viewQueue() {
+  const q = DATA.queue || [];
+  return `<header><span class="k">PDG Young</span><div class="hrow"><h1>Nuovo<br>membro</h1><button class="plus" data-newperson aria-label="Aggiungi una nuova persona">${ic('plus', 26)}</button></div></header>
+  ${DATA.demo ? '<p class="notice">Dati di esempio: niente viene salvato davvero.</p>' : ''}
+  <section class="sec"><div class="sec-h"><h2>Da inserire</h2><span class="k">${q.length} ${q.length === 1 ? 'persona' : 'persone'}</span></div>
+  ${q.map((x) => `<div class="qrow"><button type="button" class="qmain" data-queue="${esc(x.id)}"><i class="sx ${x.sex}"></i><span class="qt"><b>${esc(full(x))}</b><span class="k">${esc([x.birth ? `${ageOf({ birth: x.birth })} anni` : '', x.day, x.by ? `da ${x.by}` : '', x.received ? new Date(x.received + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · '))}</span>${x.note ? `<span class="qn">${esc(x.note)}</span>` : ''}</span><span class="qgo">Inserisci ›</span></button><button type="button" class="qx" data-dismiss="${esc(x.id)}" aria-label="Togli ${esc(full(x))} dalla lista">✕</button></div>`).join('') || '<div class="empty">Nessuno in attesa. Le persone segnalate dal team contatti compariranno qui; con il + ne aggiungi una tu.</div>'}</section>`;
+}
 function viewNew() {
-  if (ui.done) return `<header><span class="k">PDG Young</span><h1>Fatto</h1></header><section class="sec done"><span class="tick">${ic('check', 40)}</span><b class="mid">${esc(ui.done.name)}</b><span class="k">Inserito nel Grace Lab di ${esc(ui.done.leader)}</span><button class="save" data-again>Inserisci un altro membro</button></section>`;
-  if (!DATA.labs.length) return '<header><span class="k">PDG Young</span><h1>Nuovo<br>membro</h1></header><section class="sec"><div class="empty">Si potranno inserire nuovi membri appena i responsabili avranno risposto al form.</div></section>';
+  if (ui.done) return `<header><span class="k">PDG Young</span><h1>Fatto</h1></header><section class="sec done"><span class="tick">${ic('check', 40)}</span><b class="mid">${esc(ui.done.name)}</b><span class="k">${ui.done.leader ? `Inserito nel Grace Lab di ${esc(ui.done.leader)}` : 'Aggiunto alla lista Da inserire'}</span><button class="save" data-again>Torna alla lista</button></section>`;
+  if (!ui.formOpen) return viewQueue();
   const f = ui.form;
   const sugg = suggest(f);
+  const fromQueue = !!ui.queueId;
+  const noLabs = !DATA.labs.length;
   const opts = DATA.labs.slice().sort((a, b) => full(a.leader).localeCompare(full(b.leader), 'it')).map((l) => { const s = stats(l); return `<option value="${esc(l.id)}" ${ui.chosen === l.id ? 'selected' : ''}>${esc(full(l.leader))} · ${s.sex === 'F' ? '♀' : '♂'} · ${esc(l.day || '')}</option>`; }).join('');
   const chip = (type, name, value, label, cls) => `<label class="chip ${cls || ''}"><input type="${type}" name="${name}" value="${esc(value)}" ${String(f[name] || '') === value ? 'checked' : ''}><span>${label}</span></label>`;
-  return `<header><span class="k">PDG Young</span><h1>Nuovo<br>membro</h1></header>${DATA.demo ? '<p class="notice">Dati di esempio: il membro non viene salvato davvero.</p>' : ''}
-  ${(() => { const q = DATA.queue || []; if (!q.length) return ''; return `<section class="sec"><div class="sec-h"><h2>Da inserire</h2><span class="k">${q.length} ${q.length === 1 ? 'persona' : 'persone'}</span></div>
-  ${q.map((x) => `<div class="qrow ${ui.queueId === x.id ? 'on' : ''}"><button type="button" class="qmain" data-queue="${esc(x.id)}"><i class="sx ${x.sex}"></i><span class="qt"><b>${esc(full(x))}</b><span class="k">${esc([x.birth ? `${ageOf({ birth: x.birth })} anni` : '', x.day, x.by ? `da ${x.by}` : '', x.received ? new Date(x.received + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · '))}</span>${x.note ? `<span class="qn">${esc(x.note)}</span>` : ''}</span><span class="qgo">${ui.queueId === x.id ? ic('check', 20) : 'Inserisci'}</span></button><button type="button" class="qx" data-dismiss="${esc(x.id)}" aria-label="Togli ${esc(full(x))} dalla lista">✕</button></div>`).join('')}</section>`; })()}
+  return `<header><button class="back" data-closeform>‹ Nuovo membro</button><h1>${fromQueue ? `${esc(f.firstName || '')}<br>${esc(f.lastName || '')}` : 'Nuova<br>persona'}</h1>${fromQueue ? '<span class="k acc">Dalla lista Da inserire</span>' : '<span class="k">Con il Grace Lab viene inserita subito; senza, va nella lista Da inserire</span>'}</header>
   <form id="nf" novalidate>
-  ${ui.queueId ? '<p class="k acc">Dati presi dalla lista · completa frequenza e Grace Lab</p>' : ''}
   <section class="sec"><div class="sec-h"><h2>Dati</h2></div>
   <div class="two"><label class="f"><span class="k">Nome</span><input name="firstName" autocomplete="off" value="${esc(f.firstName || '')}"></label><label class="f"><span class="k">Cognome</span><input name="lastName" autocomplete="off" value="${esc(f.lastName || '')}"></label></div>
   <div class="two"><label class="f"><span class="k">Nascita</span><input type="date" name="birth" value="${esc(f.birth || '')}"></label><label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" name="phone" autocomplete="off" value="${esc(f.phone || '')}" placeholder="${ui.queueId && ((DATA.queue || []).find((y) => y.id === ui.queueId) || {}).hasPhone ? 'Già ricevuto dal team' : 'Facoltativo'}"></label></div>
@@ -295,11 +304,11 @@ function viewNew() {
   <label class="check"><input type="checkbox" name="neofita" ${f.neofita !== false ? 'checked' : ''}><span>È un neofita</span></label>
   ${f.neofita === false ? `<div class="grp"><span class="k">Frequenza</span><div class="chips">${Object.entries(FREQ).map(([k, [t]]) => chip('radio', 'freq', k, t)).join('')}</div></div>` : ''}
   <div class="grp"><span class="k">Giorno preferito (facoltativo)</span><div class="chips">${DAYS.map((d) => chip('radio', 'day', d, d)).join('')}${f.day ? '<button type="button" class="chip-b" data-noday>Nessuno</button>' : ''}</div></div></section>
-  <section class="sec"><div class="sec-h"><h2>Suggeriti</h2><span class="k">${esc([f.birth ? `${ageOf({ birth: f.birth })} anni` : '', f.day].filter(Boolean).join(' · '))}</span></div>
-  ${!f.sex ? '<div class="empty">Scegli il sesso (e se puoi la data di nascita) per vedere i suggerimenti.</div>' : sugg.map((x, i) => `<button type="button" class="sg ${ui.chosen === x.l.id ? 'on' : ''}" data-pick="${esc(x.l.id)}"><b class="rank">${i + 1}</b><span class="t"><b>${esc(full(x.l.leader))}</b><span class="k">${fmt1(x.s.age)} anni · ${x.s.eff == null ? `${x.s.n} membri` : `${fmt1(x.s.eff)} presenti`} · ${x.dayOk ? `<span class="ok">${esc(x.l.day)} ✓</span>` : esc(x.l.day || '')}</span></span>${ui.chosen === x.l.id ? ic('check', 22) : ''}</button>`).join('') || '<div class="empty">Nessun Grace Lab di questo sesso.</div>'}
-  <label class="f"><span class="k">Oppure scegli tu</span><select name="lab"><option value="">Tutti i responsabili</option>${opts}</select></label></section>
+  ${noLabs ? '' : ''}<section class="sec"><div class="sec-h"><h2>${noLabs ? 'Grace Lab' : 'Suggeriti'}</h2><span class="k">${esc([f.birth ? `${ageOf({ birth: f.birth })} anni` : '', f.day].filter(Boolean).join(' · '))}</span></div>
+  ${noLabs ? '<div class="empty">Ancora nessun Grace Lab: la persona andrà nella lista Da inserire.</div>' : !f.sex ? '<div class="empty">Scegli il sesso (e se puoi la data di nascita) per vedere i suggerimenti.</div>' : sugg.map((x, i) => `<button type="button" class="sg ${ui.chosen === x.l.id ? 'on' : ''}" data-pick="${esc(x.l.id)}"><b class="rank">${i + 1}</b><span class="t"><b>${esc(full(x.l.leader))}</b><span class="k">${fmt1(x.s.age)} anni · ${x.s.eff == null ? `${x.s.n} membri` : `${fmt1(x.s.eff)} presenti`} · ${x.dayOk ? `<span class="ok">${esc(x.l.day)} ✓</span>` : esc(x.l.day || '')}</span></span>${ui.chosen === x.l.id ? ic('check', 22) : ''}</button>`).join('') || '<div class="empty">Nessun Grace Lab di questo sesso.</div>'}
+  ${noLabs ? '' : `<label class="f"><span class="k">${fromQueue ? 'Oppure scegli tu' : 'Grace Lab (facoltativo)'}</span><select name="lab"><option value="">${fromQueue ? 'Scegli il responsabile' : 'Nessuno · va nella lista Da inserire'}</option>${opts}</select></label>`}</section>
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
-  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Salvataggio…' : 'Inserisci nel Grace Lab'}</button>
+  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Salvataggio…' : ui.chosen ? 'Inserisci nel Grace Lab' : fromQueue ? 'Scegli un Grace Lab' : 'Aggiungi alla lista Da inserire'}</button>
   </form>`;
 }
 function render() {
@@ -326,7 +335,7 @@ function rerender() {
 /* ---------- Eventi ---------- */
 document.addEventListener('click', (ev) => {
   const t = ev.target;
-  const tab = t.closest('[data-tab]'); if (tab) { readForm(); ui.tab = tab.dataset.tab; ui.lab = null; render(); window.scrollTo(0, 0); return; }
+  const tab = t.closest('[data-tab]'); if (tab) { readForm(); if (tab.dataset.tab === 'new' && ui.tab === 'new') { ui.formOpen = false; ui.done = null; } ui.tab = tab.dataset.tab; ui.lab = null; render(); window.scrollTo(0, 0); return; }
   const qd = t.closest('[data-quickday]'); if (qd) { ui.f.days = qd.dataset.quickday ? [qd.dataset.quickday] : []; render(); return; }
   if (t.closest('[data-open-filter]')) { ui.filterOpen = true; render(); updateFilterCount(); return; }
   if (t.closest('[data-close-filter]')) { ui.filterOpen = false; render(); return; }
@@ -335,11 +344,13 @@ document.addEventListener('click', (ev) => {
   const cl = t.closest('[data-clear]'); if (cl) { const k = cl.dataset.clear; const F = ui.f; if (k === 'sex' || k === 'all') F.sex = 'all'; if (k === 'age' || k === 'all') { F.ageMin = ''; F.ageMax = ''; } if (k === 'leader' || k === 'all') F.leader = ''; if (k === 'pct' || k === 'all') F.pct = []; if (k === 'size' || k === 'all') F.size = []; if (k === 'days' || k === 'all') F.days = []; render(); return; }
   const lab = t.closest('[data-lab]'); if (lab) { ui.lab = lab.dataset.lab; render(); window.scrollTo(0, 0); return; }
   if (t.closest('[data-back]')) { ui.lab = null; render(); return; }
-  const add = t.closest('[data-add-to]'); if (add) { ui.tab = 'new'; ui.chosen = add.dataset.addTo; ui.lab = null; ui.done = null; render(); window.scrollTo(0, 0); return; }
+  const add = t.closest('[data-add-to]'); if (add) { ui.tab = 'new'; ui.formOpen = true; ui.queueId = ''; ui.form = {}; ui.chosen = add.dataset.addTo; ui.lab = null; ui.done = null; render(); window.scrollTo(0, 0); return; }
   const pick = t.closest('[data-pick]'); if (pick) { readForm(); ui.chosen = pick.dataset.pick; render(); return; }
   if (t.closest('[data-noday]')) { readForm(); ui.form.day = ''; render(); return; }
-  if (t.closest('[data-again]')) { ui.done = null; ui.form = {}; ui.chosen = ''; ui.queueId = ''; render(); return; }
-  const qb = t.closest('[data-queue]'); if (qb) { const x = (DATA.queue || []).find((y) => y.id === qb.dataset.queue); if (x) { if (ui.queueId === x.id) { ui.queueId = ''; ui.form = {}; } else { ui.queueId = x.id; ui.form = { firstName: x.firstName, lastName: x.lastName, sex: x.sex, birth: x.birth, day: x.day, neofita: true, phone: '' }; ui.chosen = ''; } render(); } return; }
+  if (t.closest('[data-again]')) { ui.done = null; ui.form = {}; ui.chosen = ''; ui.queueId = ''; ui.formOpen = false; render(); return; }
+  if (t.closest('[data-newperson]')) { ui.formOpen = true; ui.queueId = ''; ui.form = {}; ui.chosen = ''; ui.error = ''; render(); window.scrollTo(0, 0); return; }
+  if (t.closest('[data-closeform]')) { ui.formOpen = false; ui.queueId = ''; ui.form = {}; ui.chosen = ''; ui.error = ''; render(); window.scrollTo(0, 0); return; }
+  const qb = t.closest('[data-queue]'); if (qb) { const x = (DATA.queue || []).find((y) => y.id === qb.dataset.queue); if (x) { ui.queueId = x.id; ui.formOpen = true; ui.error = ''; ui.form = { firstName: x.firstName, lastName: x.lastName, sex: x.sex, birth: x.birth, day: x.day, neofita: true, phone: '' }; ui.chosen = ''; render(); window.scrollTo(0, 0); } return; }
   const dq = t.closest('[data-dismiss]'); if (dq) { const x = (DATA.queue || []).find((y) => y.id === dq.dataset.dismiss); if (!x || !confirm(`Togliere ${full(x)} dalla lista? Non verrà inserito in nessun Grace Lab.`)) return; if (ui.queueId === x.id) { ui.queueId = ''; ui.form = {}; }
     if (useApi && !DATA.demo) { apiCall('POST', { action: 'dismiss', id: x.id }).then((d) => { DATA = d; render(); }).catch((e) => { alert((e && e.message) || 'Non riuscito'); }); } else { DATA.queue = DATA.queue.filter((y) => y.id !== x.id); render(); } return; }
 });
@@ -358,19 +369,25 @@ document.addEventListener('submit', (ev) => {
   if (ev.target.id === 'ff') { ui.f = readFilterForm(); ui.filterOpen = false; render(); return; }
   readForm();
   const f = ui.form;
-  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : !ui.chosen ? 'Scegli il responsabile.' : (!f.neofita && !f.freq) ? 'Scegli la frequenza oppure segna «È un neofita».' : '';
+  const inserting = !!ui.chosen;
+  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : (!inserting && ui.queueId) ? 'Scegli il Grace Lab in cui inserirlo.' : (inserting && !f.neofita && !f.freq) ? 'Scegli la frequenza oppure segna «È un neofita».' : '';
   if (ui.error) { render(); return; }
+  const name = `${f.firstName} ${f.lastName}`.trim();
+  const fail = (e) => { ui.saving = false; ui.error = (e && e.message) || 'Salvataggio non riuscito. Riprova.'; render(); };
+  if (!inserting) {
+    /* Nessun Grace Lab: la persona va nella lista Da inserire */
+    const contact = { firstName: f.firstName, lastName: f.lastName, sex: f.sex, birth: f.birth, phone: f.phone, day: f.day, note: '', by: 'Responsabile inserimenti' };
+    const fin = () => { ui.saving = false; ui.formOpen = false; ui.done = { name, leader: '' }; render(); window.scrollTo(0, 0); };
+    if (useApi && !DATA.demo) { ui.saving = true; render(); apiCall('POST', { action: 'contact', contact }).then(() => apiCall('GET')).then((d) => { DATA = d; fin(); }).catch(fail); return; }
+    DATA.queue = DATA.queue || []; DATA.queue.unshift({ id: 'n' + Date.now(), ...contact, received: new Date().toISOString().slice(0, 10), hasPhone: !!f.phone, by: 'Responsabile inserimenti' }); fin(); return;
+  }
   const lab = DATA.labs.find((l) => l.id === ui.chosen);
   const payload = { ...f, labId: ui.chosen, queueId: ui.queueId || '' };
-  const ok = (data) => { if (data) DATA = data; ui.saving = false; ui.queueId = ''; ui.done = { name: `${f.firstName} ${f.lastName}`.trim(), leader: full(lab.leader) }; render(); window.scrollTo(0, 0); };
-  if (useApi && !DATA.demo) {
-    ui.saving = true; render();
-    apiCall('POST', { action: 'add', member: payload }).then(ok).catch((e) => { ui.saving = false; ui.error = (e && e.message) || 'Salvataggio non riuscito. Riprova.'; render(); });
-    return;
-  }
+  const ok = (data) => { if (data) DATA = data; ui.saving = false; ui.queueId = ''; ui.formOpen = false; ui.done = { name, leader: full(lab.leader) }; render(); window.scrollTo(0, 0); };
+  if (useApi && !DATA.demo) { ui.saving = true; render(); apiCall('POST', { action: 'add', member: payload }).then(ok).catch(fail); return; }
   if (DATA.demo || !hasServer) { if (ui.queueId && DATA.queue) DATA.queue = DATA.queue.filter((x) => x.id !== ui.queueId); lab.members.push({ id: 'demo' + Date.now(), firstName: f.firstName, lastName: f.lastName, birth: f.birth, sex: f.sex, neofita: f.neofita, freq: f.freq, fromApp: true }); ok(); return; }
   ui.saving = true; render();
-  google.script.run.withSuccessHandler(ok).withFailureHandler((e) => { ui.saving = false; ui.error = (e && e.message) || 'Salvataggio non riuscito. Riprova.'; render(); }).addMember(payload);
+  google.script.run.withSuccessHandler(ok).withFailureHandler(fail).addMember(payload);
 });
 
 /* ---------- Avvio ---------- */
