@@ -37,6 +37,8 @@ label.f input:focus, label.f textarea:focus { outline: 2px solid var(--ink); out
 .done b { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
 .tick { color: var(--ok); }
 .notice { margin: 0; padding: 10px 14px; border-radius: 12px; background: #FFF4E5; font-size: 13px; }
+.dup { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: #FFF1EA; border: 1.5px solid var(--acc); }
+.dup b { font-size: 16px; font-weight: 800; } .dup span { font-size: 14px; color: #55555B; } .dup .save { height: 50px; background: var(--acc); }
 #lf { display: flex; flex-direction: column; gap: 30px; }
 .mem { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FAFAFA; border: 1px solid #ECECEE; }
 .mem-h { display: flex; align-items: center; justify-content: space-between; }
@@ -102,9 +104,11 @@ function viewForm() {
     <div class="grp"><span class="k">Quanto viene</span><div class="chips">${FREQS.map(([k, lab]) => chip(`fq${i}`, k, lab, !m.neofita && m.freq === k)).join('')}${chip(`fq${i}`, 'neo', 'Neofita', !!m.neofita, 'neo')}</div></div></div>`;
   return `${head(d.editId ? 'Aggiorna il<br>Grace Lab' : 'Il tuo<br>Grace Lab', true)}
   ${online ? '' : '<p class="notice">Pagina di prova: i dati non vengono salvati.</p>'}
+  ${d.editId && ui.merged ? '<p class="notice">Ecco il Grace Lab che avevi già inviato: ho aggiunto quello che avevi scritto. Controlla e salva.</p>' : ''}
   <form id="lf" novalidate>
   <section class="sec"><h2>Tu</h2>
   <div class="two"><label class="f"><span class="k">Nome</span><input data-l="firstName" autocomplete="given-name" value="${esc(L.firstName || '')}"></label><label class="f"><span class="k">Cognome</span><input data-l="lastName" autocomplete="family-name" value="${esc(L.lastName || '')}"></label></div>
+  <div id="dup">${d.editId ? '' : dupBox(existingLab(L))}</div>
   <div class="grp"><span class="k">Sesso</span><div class="chips">${chip('lsex', 'M', '♂ Maschio', L.sex === 'M', 'm')}${chip('lsex', 'F', '♀ Femmina', L.sex === 'F', 'f')}</div></div>
   <label class="f"><span class="k">Data di nascita</span><input type="date" data-l="birth" value="${esc(L.birth || '')}"></label>
   <label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" data-l="phone" autocomplete="tel" placeholder="${d.editId ? 'Già salvato' : ''}" value="${esc(L.phone || '')}"></label>
@@ -142,7 +146,33 @@ function read() {
   d.members.forEach((m, i) => { const v = fd.get(`fq${i}`) || ''; m.neofita = v === 'neo'; m.freq = v === 'neo' ? '' : v; });
   saveDraft();
 }
-function openForm(d) { ui.d = d; ui.mode = 'form'; ui.error = ''; render(); window.scrollTo(0, 0); }
+/* Apre l'aggiornamento di un Grace Lab già inviato. Se arriva da un nuovo inserimento con lo stesso nome,
+   tiene quello che era già stato scritto: dati personali compilati e membri non ancora presenti. */
+function openEdit(l, typed) {
+  const own = l.members.filter((m) => !m.fromApp).map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth || '', freq: m.freq || '', neofita: !!m.neofita }));
+  const d = { editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, day: l.day || '', place: l.place || '', senior: l.senior || '', members: own, extras: l.members.filter((m) => m.fromApp) };
+  if (typed) {
+    ['sex', 'birth', 'phone', 'email'].forEach((k) => { if (typed.leader[k]) d.leader[k] = typed.leader[k]; });
+    ['day', 'place', 'senior'].forEach((k) => { if (typed[k]) d[k] = typed[k]; });
+    const have = new Set(own.concat(d.extras).map((m) => nameKey(m.firstName, m.lastName)));
+    typed.members.filter((m) => m.firstName && !have.has(nameKey(m.firstName, m.lastName))).forEach((m) => d.members.push(m));
+    ui.merged = true;
+  }
+  if (!d.members.length) d.members.push({});
+  openForm(d);
+}
+const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const nameKey = (f, l) => `${norm(f)}|${norm(l)}`;
+/* Grace Lab già inviato con lo stesso nome e cognome (anche invertiti, senza badare a spazi e accenti: «La Torre» = «Latorre») */
+function existingLab(L) {
+  if (!L.firstName || !L.lastName || !LABS) return null;
+  const a = nameKey(L.firstName, L.lastName), b = nameKey(L.lastName, L.firstName);
+  return LABS.find((l) => { const k = nameKey(l.leader.firstName, l.leader.lastName); return k === a || k === b; }) || null;
+}
+function dupBox(l) {
+  return l ? `<div class="dup"><b>Hai già inviato un Grace Lab a nome di ${esc(full(l.leader))}.</b><span>Non serve inviarne un altro: aggiorna quello che c'è. Quello che hai già scritto qui non si perde.</span><button type="button" class="save" data-goedit="${esc(l.id)}">Vai all'aggiornamento</button></div>` : '';
+}
+function openForm(d) { if (!d.editId) ui.merged = false; ui.d = d; ui.mode = 'form'; ui.error = ''; render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', (ev) => {
   const t = ev.target;
@@ -153,16 +183,16 @@ document.addEventListener('click', (ev) => {
     const id = (document.getElementById('pick') || {}).value; ui.pick = id;
     const l = (LABS || []).find((x) => x.id === id);
     if (!l) { ui.error = 'Scegli il tuo nome.'; render(); return; }
-    const own = l.members.filter((m) => !m.fromApp).map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth || '', freq: m.freq || '', neofita: !!m.neofita }));
-    clearDraft();
-    openForm({ editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, day: l.day || '', place: l.place || '', senior: l.senior || '', members: own.length ? own : [{}], extras: l.members.filter((m) => m.fromApp) });
-    return;
+    clearDraft(); openEdit(l); return;
   }
+  const go = t.closest('[data-goedit]');
+  if (go) { read(); const l = (LABS || []).find((x) => x.id === go.dataset.goedit); if (l) { const typed = ui.d; clearDraft(); openEdit(l, typed); } return; }
   if (t.closest('[data-addm]')) { read(); ui.d.members.push({}); render(); const ins = document.querySelectorAll('[data-k="firstName"]'); if (ins.length) ins[ins.length - 1].focus(); return; }
   const rm = t.closest('[data-rm]');
   if (rm) { read(); const i = +rm.dataset.rm; const m = ui.d.members[i]; if ((m.firstName || m.lastName) && !confirm(`Togliere ${full(m)} dalla lista?`)) return; ui.d.members.splice(i, 1); if (!ui.d.members.length) ui.d.members.push({}); saveDraft(); render(); }
 });
-document.addEventListener('change', (ev) => { if (ev.target.closest('#lf')) read(); });
+function updateDup() { const box = document.getElementById('dup'); if (!box || ui.d.editId) return; const html = dupBox(existingLab(ui.d.leader)); if (box.innerHTML !== html) box.innerHTML = html; }
+document.addEventListener('change', (ev) => { if (ev.target.closest('#lf')) { read(); if (ev.target.dataset.l === 'firstName' || ev.target.dataset.l === 'lastName') updateDup(); } });
 document.addEventListener('input', (ev) => { if (ev.target.closest('#lf')) read(); });
 document.addEventListener('submit', (ev) => {
   ev.preventDefault(); read();
@@ -171,9 +201,11 @@ document.addEventListener('submit', (ev) => {
   const bad = members.findIndex((m) => !m.firstName || !m.lastName);
   const nofreq = members.findIndex((m) => !m.neofita && !m.freq);
   const needContact = !d.editId; /* in aggiornamento telefono ed email sono già salvati */
+  const dup = d.editId ? null : existingLab(L);
+  if (dup) { ui.error = ''; render(); document.getElementById('dup').scrollIntoView({ block: 'center' }); return; }
   ui.error = !L.firstName || !L.lastName ? 'Scrivi il tuo nome e cognome.' : !L.sex ? 'Scegli il tuo sesso.' : !L.birth ? 'Inserisci la tua data di nascita.'
     : (needContact && !L.phone) ? 'Inserisci il tuo telefono.' : (L.phone && L.phone.replace(/\D/g, '').length < 6) ? 'Controlla il numero di telefono.'
-    : (needContact && !L.email) ? 'Inserisci la tua email.' : (L.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)) ? 'Controlla l\'email.' : !d.day ? 'Scegli il giorno del Grace Lab.'
+    : (needContact && !L.email) ? 'Inserisci la tua email.' : (L.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)) ? 'Controlla l\'email.' : !d.day ? 'Scegli il giorno del Grace Lab.' : !members.length ? 'Aggiungi almeno un membro del tuo Grace Lab.'
     : bad >= 0 ? `Scrivi nome e cognome di ${full(members[bad]) || 'tutti i membri'}.` : nofreq >= 0 ? `Scegli quanto viene ${full(members[nofreq])} (oppure «Neofita»).` : '';
   if (ui.error) { render(); document.querySelector('.err').scrollIntoView({ block: 'center' }); return; }
   const payload = { editId: d.editId, leader: L, day: d.day, place: d.place, senior: d.senior,
