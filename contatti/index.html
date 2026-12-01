@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="https://gltlatorre.github.io/gracelab/assets/favicon.png">
+<link rel="apple-touch-icon" href="https://gltlatorre.github.io/gracelab/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nuovi arrivati</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +39,8 @@ label.f input:focus, label.f textarea:focus { outline: 2px solid var(--ink); out
 .done b { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
 .tick { color: var(--ok); }
 .notice { margin: 0; padding: 10px 14px; border-radius: 12px; background: #FFF4E5; font-size: 13px; }
+
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .brand .logo { display: block; height: 34px; width: auto; } .brand .k { padding-left: 12px; border-left: 1.5px solid #E4E4E7; }
 </style>
 </head>
 <body>
@@ -50,12 +54,12 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 let by = ''; try { by = localStorage.getItem('contatti.by') || ''; } catch (e) { /* facoltativo */ }
 const ui = { saving: false, error: '', done: null, f: {} };
 function view() {
-  if (ui.done) return `<header><span class="k">PDG Young · Team contatti</span><h1>Grazie!</h1></header>
+  if (ui.done) return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"><span class="k">Team contatti</span></span><h1>Grazie!</h1></header>
   <section class="sec done"><span class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><b>${esc(ui.done)}</b><span class="k">È nella lista: il responsabile lo inserirà in un Grace Lab</span>
   <button class="save" data-again>Segnala un'altra persona</button></section>`;
   const f = ui.f;
   const chip = (name, value, label, cls) => `<label class="chip ${cls || ''}"><input type="radio" name="${name}" value="${esc(value)}" ${f[name] === value ? 'checked' : ''}><span>${label}</span></label>`;
-  return `<header><span class="k">PDG Young · Team contatti</span><h1>Nuovo<br>arrivato</h1><p class="intro">Inserisci i dati di una persona nuova. Arriverà al responsabile, che la inserirà in un Grace Lab.</p></header>
+  return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"><span class="k">Team contatti</span></span><h1>Nuovo<br>arrivato</h1><p class="intro">Inserisci i dati di una persona nuova. Arriverà al responsabile, che la inserirà in un Grace Lab.</p></header>
   ${online ? '' : '<p class="notice">Pagina di prova: i dati non vengono salvati.</p>'}
   <form id="cf" novalidate>
   <section class="sec"><h2>Persona</h2>

@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="https://gltlatorre.github.io/gracelab/assets/favicon.png">
+<link rel="apple-touch-icon" href="https://gltlatorre.github.io/gracelab/assets/apple-touch-icon.png">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inserimento Grace Lab</title>
@@ -98,6 +100,8 @@ header h1 + .k { display: block; margin-top: 14px; }
 .fsheet label.f { font-size: 11px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
 .fsheet-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; position: sticky; bottom: 0; padding-top: 8px; background: #FFFFFF; }
 .fsheet-actions .pill { height: 56px; padding: 0 22px; } .fsheet-actions .save { height: 56px; }
+
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .brand .logo { display: block; height: 34px; width: auto; } .brand .k { padding-left: 12px; border-left: 1.5px solid #E4E4E7; }
 </style>
 </head>
 <body>
@@ -251,7 +255,7 @@ function viewDb() {
   const pct = avg(all.map((x) => x.s.pct).filter((x) => x != null));
   const age = avg(DATA.labs.flatMap((l) => l.members.map(ageOf)).filter((x) => x > 0));
   const dayChip = (d) => { const on = ui.f.days.length === 1 && ui.f.days[0] === d; return `<button class="chip-b ${on ? 'on' : ''}" data-quickday="${d}" aria-pressed="${on}">${d.slice(0, 3)}</button>`; };
-  return `<header><span class="k">PDG Young</span><h1>Grace Lab</h1></header>
+  return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span><h1>Grace Lab</h1></header>
   ${DATA.demo ? '<p class="notice">Dati di esempio: i veri arriveranno dal foglio del censimento.</p>' : ''}
   <section class="hero"><b class="huge">${all.length}</b><span class="k">${all.length === 1 ? 'Gruppo attivo' : 'Gruppi attivi'}</span>
   <div class="row3"><span><b class="mid">${members}</b><span class="k">Membri</span></span><span><b class="mid">${pctT(pct)}</b><span class="k">Frequenza</span></span><span><b class="mid">${fmt1(age)}</b><span class="k">Età media</span></span></div></section>
@@ -292,13 +296,13 @@ function viewLab() {
 }
 function viewQueue() {
   const q = DATA.queue || [];
-  return `<header><span class="k">PDG Young</span><div class="hrow"><h1>Nuovo<br>membro</h1><button class="plus" data-newperson aria-label="Aggiungi una nuova persona">${ic('plus', 26)}</button></div></header>
+  return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span><div class="hrow"><h1>Nuovo<br>membro</h1><button class="plus" data-newperson aria-label="Aggiungi una nuova persona">${ic('plus', 26)}</button></div></header>
   ${DATA.demo ? '<p class="notice">Dati di esempio: niente viene salvato davvero.</p>' : ''}
   <section class="sec"><div class="sec-h"><h2>Da inserire</h2><span class="k">${q.length} ${q.length === 1 ? 'persona' : 'persone'}</span></div>
   ${q.map((x) => `<div class="qrow"><button type="button" class="qmain" data-queue="${esc(x.id)}"><i class="sx ${x.sex}"></i><span class="qt"><b>${esc(full(x))}</b><span class="k">${esc([x.birth ? `${ageOf({ birth: x.birth })} anni` : '', x.day, x.by ? `da ${x.by}` : '', x.received ? new Date(x.received + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · '))}</span>${x.note ? `<span class="qn">${esc(x.note)}</span>` : ''}</span><span class="qgo">Inserisci ›</span></button><button type="button" class="qx" data-dismiss="${esc(x.id)}" aria-label="Togli ${esc(full(x))} dalla lista">✕</button></div>`).join('') || '<div class="empty">Nessuno in attesa. Le persone segnalate dal team contatti compariranno qui; con il + ne aggiungi una tu.</div>'}</section>`;
 }
 function viewNew() {
-  if (ui.done) return `<header><span class="k">PDG Young</span><h1>Fatto</h1></header><section class="sec done"><span class="tick">${ic('check', 40)}</span><b class="mid">${esc(ui.done.name)}</b><span class="k">${ui.done.leader ? `Inserito nel Grace Lab di ${esc(ui.done.leader)}` : 'Aggiunto alla lista Da inserire'}</span><button class="save" data-again>Torna alla lista</button></section>`;
+  if (ui.done) return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span><h1>Fatto</h1></header><section class="sec done"><span class="tick">${ic('check', 40)}</span><b class="mid">${esc(ui.done.name)}</b><span class="k">${ui.done.leader ? `Inserito nel Grace Lab di ${esc(ui.done.leader)}` : 'Aggiunto alla lista Da inserire'}</span><button class="save" data-again>Torna alla lista</button></section>`;
   if (!ui.formOpen) return viewQueue();
   const f = ui.form;
   const sugg = suggest(f);

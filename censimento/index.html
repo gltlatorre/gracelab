@@ -2,6 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" href="https://gltlatorre.github.io/gracelab/assets/favicon.png">
+<link rel="apple-touch-icon" href="https://gltlatorre.github.io/gracelab/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Censimento Grace Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,6 +59,8 @@ label.f select { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; b
 .ro { display: flex; flex-direction: column; gap: 6px; } .ro span { font-size: 15px; font-weight: 600; }
 .back { align-self: flex-start; padding: 0; border: 0; background: none; font-size: 11px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); cursor: pointer; margin-bottom: 10px; }
 .chk { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; } .brand .logo { display: block; height: 34px; width: auto; } .brand .k { padding-left: 12px; border-left: 1.5px solid #E4E4E7; }
 </style>
 </head>
 <body>
@@ -83,7 +87,7 @@ function api(method, payload) {
   const opt = method === 'POST' ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' } : { redirect: 'follow' };
   return fetch(method === 'POST' ? apiBase() : apiBase() + '?api=census', opt).then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error || 'Errore'); return j.data; });
 }
-const head = (title, back) => `<header>${back ? `<button class="back" data-home>‹ ${ui.admin ? 'Gestione' : 'Inizio'}</button>` : '<span class="k">PDG Young · Grace Lab</span>'}<h1>${title}</h1></header>`;
+const head = (title, back) => `<header>${back ? `<button class="back" data-home>‹ ${ui.admin ? 'Gestione' : 'Inizio'}</button>` : '<span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"><span class="k">Censimento</span></span>'}<h1>${title}</h1></header>`;
 
 function viewStart() {
   const labs = (LABS || []).slice().sort((a, b) => full(a.leader).localeCompare(full(b.leader), 'it'));
