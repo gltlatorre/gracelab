@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Censimento Grace Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #0A0A0A; --muted: #9A9A9F; --soft: #F4F4F5; --acc: #FF4F00; --m: #2563EB; --f: #E83E8C; --ok: #1E9E52; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #FFFFFF; overflow-x: clip; }
+body { color: var(--ink); font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { font: inherit; color: inherit; }
+main { max-width: 600px; margin: 0 auto; padding: 24px 20px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 30px; }
+.k { display: block; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-size: 50px; line-height: 48px; font-weight: 800; letter-spacing: -2.2px; }
+h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.7px; }
+.intro { margin: 8px 0 0; font-size: 15px; color: #55555B; }
+.sec { display: flex; flex-direction: column; gap: 18px; border-top: 2.5px solid var(--ink); padding-top: 16px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label.f { display: flex; flex-direction: column; gap: 6px; }
+label.f input, label.f textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--soft); font-size: 17px; font-weight: 600; }
+label.f textarea { min-height: 90px; font-weight: 500; resize: vertical; }
+label.f input::placeholder, label.f textarea::placeholder { color: #B0B0B5; font-weight: 500; }
+label.f input:focus, label.f textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.grp { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; } .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 12px; background: var(--soft); font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
+.chip input:checked + span { background: var(--ink); color: #FFFFFF; } .chip.m input:checked + span { background: var(--m); } .chip.f input:checked + span { background: var(--f); }
+.chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.save { width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; cursor: pointer; }
+.save[disabled] { opacity: .5; }
+.err { margin: 0; color: #D64000; font-weight: 600; }
+.done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.done b { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.tick { color: var(--ok); }
+.notice { margin: 0; padding: 10px 14px; border-radius: 12px; background: #FFF4E5; font-size: 13px; }
+#lf { display: flex; flex-direction: column; gap: 30px; }
+.mem { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FAFAFA; border: 1px solid #ECECEE; }
+.mem-h { display: flex; align-items: center; justify-content: space-between; }
+.mem-h b { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+.mem label.f input { background: #FFFFFF; }
+.mem .chip span { background: #FFFFFF; border: 1px solid #E4E4E7; height: 36px; padding: 0 12px; }
+.mem .chip input:checked + span { border-color: transparent; }
+.chip.neo input:checked + span { background: var(--acc); }
+.x { width: 36px; height: 36px; border: 0; border-radius: 10px; background: #FFFFFF; border: 1px solid #E4E4E7; font-size: 15px; cursor: pointer; color: var(--muted); }
+.addm { height: 52px; border: 2px dashed #D4D4D8; border-radius: 16px; background: none; font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; cursor: pointer; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.hint { margin: -6px 0 0; font-size: 13px; color: #6B6B70; }
+.ghost { width: 100%; height: 52px; border: 2px solid var(--ink); border-radius: 16px; background: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; cursor: pointer; }
+label.f select { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--soft); font-size: 17px; font-weight: 600; appearance: none; }
+.ro { display: flex; flex-direction: column; gap: 6px; } .ro span { font-size: 15px; font-weight: 600; }
+.back { align-self: flex-start; padding: 0; border: 0; background: none; font-size: 11px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); cursor: pointer; margin-bottom: 10px; }
+.chk { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec';
+const apiBase = () => window.API_OVERRIDE || API_URL;
+const online = /^https?:$/.test(location.protocol) || window.FORCE_API;
+const DAYS = ['Giovedì', 'Venerdì', 'Sabato', 'Altro'];
+const FREQS = [['sempre', 'Sempre'], ['spesso', 'Spesso'], ['avolte', 'A volte'], ['raramente', 'Raramente'], ['mai', 'Mai']];
+const DRAFT = 'censimento.draft';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const full = (p) => `${p.firstName || ''} ${p.lastName || ''}`.trim();
+const DEMO = { labs: [{ id: 'marco-esempio', sex: 'M', leader: { firstName: 'Marco', lastName: 'Esempio', sex: 'M', birth: '1999-04-10' }, day: 'Giovedì', place: 'Chiesa', senior: 'Paolo', members: [{ firstName: 'Luca', lastName: 'Bianchi', birth: '2010-02-01', freq: 'sempre' }, { firstName: 'Tommaso', lastName: 'Verdi', neofita: true }, { firstName: 'Kevin', lastName: 'Rizzo', neofita: true, fromApp: true }] }] };
+let LABS = null;
+const empty = () => ({ editId: '', leader: {}, day: '', place: '', senior: '', members: [{}], extras: [] });
+const ui = { mode: 'start', d: empty(), error: '', saving: false, done: null, pick: '', loadErr: '' };
+let draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { draft = null; }
+const saveDraft = () => { draft = JSON.parse(JSON.stringify(ui.d)); try { localStorage.setItem(DRAFT, JSON.stringify(ui.d)); } catch (e) { /* facoltativo */ } };
+const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch (e) { /* facoltativo */ } draft = null; };
+
+function api(method, payload) {
+  const opt = method === 'POST' ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' } : { redirect: 'follow' };
+  return fetch(method === 'POST' ? apiBase() : apiBase() + '?api=census', opt).then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error || 'Errore'); return j.data; });
+}
+const head = (title, back) => `<header>${back ? '<button class="back" data-home>‹ Inizio</button>' : '<span class="k">PDG Young · Grace Lab</span>'}<h1>${title}</h1></header>`;
+
+function viewStart() {
+  const labs = (LABS || []).slice().sort((a, b) => full(a.leader).localeCompare(full(b.leader), 'it'));
+  return `${head('Censimento<br>Grace Lab')}
+  <p class="intro" style="margin-top:-18px">Inserisci i dati del tuo Grace Lab: i tuoi e quelli dei ragazzi che segui. Ci vogliono pochi minuti.</p>
+  ${online ? '' : '<p class="notice">Pagina di prova: i dati non vengono salvati.</p>'}
+  ${draft ? `<section class="sec"><h2>Hai una bozza</h2><p class="hint">${esc(full(draft.leader || {}) || 'Senza nome')} · ${(draft.members || []).filter((m) => m.firstName).length} membri</p><button class="save" data-resume>Continua la bozza</button></section>` : ''}
+  <section class="sec"><h2>Primo inserimento</h2><p class="hint">Non hai ancora inserito il tuo Grace Lab.</p><button class="${draft ? 'ghost' : 'save'}" data-new>Inserisci il tuo Grace Lab</button></section>
+  <section class="sec"><h2>Aggiorna</h2><p class="hint">L'hai già inserito e vuoi correggere o aggiungere qualcuno.</p>
+  ${LABS == null ? `<p class="hint">${ui.loadErr ? esc(ui.loadErr) : 'Carico i Grace Lab…'}</p>` : labs.length ? `<label class="f"><span class="k">Il tuo nome</span><select id="pick"><option value="">Scegli…</option>${labs.map((l) => `<option value="${esc(l.id)}" ${ui.pick === l.id ? 'selected' : ''}>${esc(full(l.leader))}</option>`).join('')}</select></label><button class="ghost" data-edit>Aggiorna il mio Grace Lab</button>` : '<p class="hint">Nessun Grace Lab ancora inserito.</p>'}
+  ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}</section>`;
+}
+
+function viewForm() {
+  const d = ui.d, L = d.leader;
+  const chip = (name, value, label, checked, cls) => `<label class="chip ${cls || ''}"><input type="radio" name="${name}" value="${esc(value)}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
+  const mem = (m, i) => `<div class="mem"><div class="mem-h"><b>${m.firstName ? esc(full(m)) : `Membro ${i + 1}`}</b><button type="button" class="x" data-rm="${i}" aria-label="Togli membro ${i + 1}">✕</button></div>
+    <div class="two"><label class="f"><span class="k">Nome</span><input data-m="${i}" data-k="firstName" autocomplete="off" value="${esc(m.firstName || '')}"></label><label class="f"><span class="k">Cognome</span><input data-m="${i}" data-k="lastName" autocomplete="off" value="${esc(m.lastName || '')}"></label></div>
+    <label class="f"><span class="k">Data di nascita</span><input type="date" data-m="${i}" data-k="birth" value="${esc(m.birth || '')}"></label>
+    <div class="grp"><span class="k">Quanto viene</span><div class="chips">${FREQS.map(([k, lab]) => chip(`fq${i}`, k, lab, !m.neofita && m.freq === k)).join('')}${chip(`fq${i}`, 'neo', 'Neofita', !!m.neofita, 'neo')}</div></div></div>`;
+  return `${head(d.editId ? 'Aggiorna il<br>Grace Lab' : 'Il tuo<br>Grace Lab', true)}
+  ${online ? '' : '<p class="notice">Pagina di prova: i dati non vengono salvati.</p>'}
+  <form id="lf" novalidate>
+  <section class="sec"><h2>Tu</h2>
+  <div class="two"><label class="f"><span class="k">Nome</span><input data-l="firstName" autocomplete="given-name" value="${esc(L.firstName || '')}"></label><label class="f"><span class="k">Cognome</span><input data-l="lastName" autocomplete="family-name" value="${esc(L.lastName || '')}"></label></div>
+  <div class="grp"><span class="k">Sesso</span><div class="chips">${chip('lsex', 'M', '♂ Maschio', L.sex === 'M', 'm')}${chip('lsex', 'F', '♀ Femmina', L.sex === 'F', 'f')}</div></div>
+  <label class="f"><span class="k">Data di nascita</span><input type="date" data-l="birth" value="${esc(L.birth || '')}"></label>
+  <div class="two"><label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" data-l="phone" autocomplete="tel" placeholder="${d.editId ? 'Già salvato' : ''}" value="${esc(L.phone || '')}"></label><label class="f"><span class="k">Email</span><input type="email" inputmode="email" data-l="email" autocomplete="email" placeholder="${d.editId ? 'Già salvata' : ''}" value="${esc(L.email || '')}"></label></div>
+  ${d.editId ? '<p class="hint">Telefono ed email: lascia vuoto per tenere quelli già salvati.</p>' : ''}
+  </section>
+  <section class="sec"><h2>Il Grace Lab</h2>
+  <div class="grp"><span class="k">Giorno</span><div class="chips">${DAYS.map((x) => chip('day', x, x, d.day === x)).join('')}</div></div>
+  <div class="two"><label class="f"><span class="k">Luogo</span><input data-g="place" placeholder="Es. casa mia, chiesa" value="${esc(d.place || '')}"></label><label class="f"><span class="k">Staff senior</span><input data-g="senior" placeholder="Di riferimento" value="${esc(d.senior || '')}"></label></div>
+  </section>
+  <section class="sec"><div class="sec-h"><h2>Membri</h2><span class="k">${d.members.filter((m) => m.firstName).length}</span></div>
+  <p class="hint">I ragazzi che seguono il tuo Grace Lab (stesso sesso tuo). Se uno è appena arrivato, segna «Neofita».</p>
+  ${d.members.map(mem).join('')}
+  <button type="button" class="addm" data-addm>+ Aggiungi membro</button>
+  ${d.extras.length ? `<div class="ro"><span class="k">Già inseriti dal responsabile inserimenti · restano</span>${d.extras.map((m) => `<span>${esc(full(m))}</span>`).join('')}</div>` : ''}
+  </section>
+  ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
+  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Invio…' : d.editId ? 'Salva le modifiche' : 'Invia il Grace Lab'}</button>
+  </form>`;
+}
+function viewDone() {
+  return `${head('Grazie!')}<section class="sec done"><span class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><b>${esc(ui.done.name)}</b><span class="k">Grace Lab salvato · ${ui.done.n} ${ui.done.n === 1 ? 'membro' : 'membri'}</span><p class="hint" style="margin:0">Se devi correggere qualcosa, riapri questo link e scegli «Aggiorna».</p><button class="ghost" data-home>Torna all'inizio</button></section>`;
+}
+function render() { document.getElementById('app').innerHTML = ui.mode === 'form' ? viewForm() : ui.mode === 'done' ? viewDone() : viewStart(); }
+
+function read() {
+  const form = document.getElementById('lf'); if (!form) return;
+  const d = ui.d;
+  form.querySelectorAll('[data-l]').forEach((el) => { d.leader[el.dataset.l] = el.value.trim(); });
+  form.querySelectorAll('[data-g]').forEach((el) => { d[el.dataset.g] = el.value.trim(); });
+  form.querySelectorAll('[data-m]').forEach((el) => { d.members[+el.dataset.m][el.dataset.k] = el.value.trim(); });
+  const fd = new FormData(form);
+  d.leader.sex = fd.get('lsex') || ''; d.day = fd.get('day') || '';
+  d.members.forEach((m, i) => { const v = fd.get(`fq${i}`) || ''; m.neofita = v === 'neo'; m.freq = v === 'neo' ? '' : v; });
+  saveDraft();
+}
+function openForm(d) { ui.d = d; ui.mode = 'form'; ui.error = ''; render(); window.scrollTo(0, 0); }
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target;
+  if (t.closest('[data-home]')) { read(); ui.mode = 'start'; ui.error = ''; render(); window.scrollTo(0, 0); return; }
+  if (t.closest('[data-new]')) { clearDraft(); openForm(empty()); return; }
+  if (t.closest('[data-resume]')) { const d = Object.assign(empty(), draft); if (!d.members.length) d.members = [{}]; openForm(d); return; }
+  if (t.closest('[data-edit]')) {
+    const id = (document.getElementById('pick') || {}).value; ui.pick = id;
+    const l = (LABS || []).find((x) => x.id === id);
+    if (!l) { ui.error = 'Scegli il tuo nome.'; render(); return; }
+    const own = l.members.filter((m) => !m.fromApp).map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth || '', freq: m.freq || '', neofita: !!m.neofita }));
+    clearDraft();
+    openForm({ editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, day: l.day || '', place: l.place || '', senior: l.senior || '', members: own.length ? own : [{}], extras: l.members.filter((m) => m.fromApp) });
+    return;
+  }
+  if (t.closest('[data-addm]')) { read(); ui.d.members.push({}); render(); const ins = document.querySelectorAll('[data-k="firstName"]'); if (ins.length) ins[ins.length - 1].focus(); return; }
+  const rm = t.closest('[data-rm]');
+  if (rm) { read(); const i = +rm.dataset.rm; const m = ui.d.members[i]; if ((m.firstName || m.lastName) && !confirm(`Togliere ${full(m)} dalla lista?`)) return; ui.d.members.splice(i, 1); if (!ui.d.members.length) ui.d.members.push({}); saveDraft(); render(); }
+});
+document.addEventListener('change', (ev) => { if (ev.target.closest('#lf')) read(); });
+document.addEventListener('input', (ev) => { if (ev.target.closest('#lf')) read(); });
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault(); read();
+  const d = ui.d, L = d.leader;
+  const members = d.members.filter((m) => m.firstName || m.lastName);
+  const bad = members.findIndex((m) => !m.firstName || !m.lastName);
+  const nofreq = members.findIndex((m) => !m.neofita && !m.freq);
+  ui.error = !L.firstName || !L.lastName ? 'Scrivi il tuo nome e cognome.' : !L.sex ? 'Scegli il tuo sesso.' : !d.day ? 'Scegli il giorno del Grace Lab.'
+    : bad >= 0 ? `Scrivi nome e cognome di ${full(members[bad]) || 'tutti i membri'}.` : nofreq >= 0 ? `Scegli quanto viene ${full(members[nofreq])} (oppure «Neofita»).` : '';
+  if (ui.error) { render(); document.querySelector('.err').scrollIntoView({ block: 'center' }); return; }
+  const payload = { editId: d.editId, leader: L, day: d.day, place: d.place, senior: d.senior,
+    members: members.map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth, neofita: !!m.neofita, freq: m.neofita ? '' : (FREQS.find((f) => f[0] === m.freq) || [, ''])[1] })) };
+  const fin = () => { ui.saving = false; ui.done = { name: full(L), n: members.length }; ui.mode = 'done'; clearDraft(); LABS = null; load(); render(); window.scrollTo(0, 0); };
+  if (!online) { fin(); return; }
+  ui.saving = true; render();
+  api('POST', { action: 'lab', lab: payload }).then(fin).catch((e) => { ui.saving = false; ui.error = (e && e.message) || 'Invio non riuscito. Riprova.'; render(); });
+});
+function load() {
+  if (!online) { LABS = DEMO.labs; render(); return; }
+  api('GET').then((data) => { LABS = data.labs || []; ui.loadErr = ''; if (ui.mode === 'start') render(); })
+    .catch(() => { ui.loadErr = 'Non riesco a caricare i Grace Lab: puoi comunque fare un nuovo inserimento.'; if (ui.mode === 'start') render(); });
+}
+render(); load();
+</script>
+</body>
+</html>
