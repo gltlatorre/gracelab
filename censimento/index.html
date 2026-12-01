@@ -87,9 +87,9 @@ function viewStart() {
   <p class="intro" style="margin-top:-18px">Inserisci i dati del tuo Grace Lab: i tuoi e quelli dei ragazzi che segui. Ci vogliono pochi minuti.</p>
   ${online ? '' : '<p class="notice">Pagina di prova: i dati non vengono salvati.</p>'}
   ${draft ? `<section class="sec"><h2>Hai una bozza</h2><p class="hint">${esc(full(draft.leader || {}) || 'Senza nome')} · ${(draft.members || []).filter((m) => m.firstName).length} membri</p><button class="save" data-resume>Continua la bozza</button></section>` : ''}
-  <section class="sec"><h2>Primo inserimento</h2><p class="hint">Non hai ancora inserito il tuo Grace Lab.</p><button class="${draft ? 'ghost' : 'save'}" data-new>Inserisci il tuo Grace Lab</button></section>
-  <section class="sec"><h2>Aggiorna</h2><p class="hint">L'hai già inserito e vuoi correggere o aggiungere qualcuno.</p>
-  ${LABS == null ? `<p class="hint">${ui.loadErr ? esc(ui.loadErr) : 'Carico i Grace Lab…'}</p>` : labs.length ? `<label class="f"><span class="k">Il tuo nome</span><select id="pick"><option value="">Scegli…</option>${labs.map((l) => `<option value="${esc(l.id)}" ${ui.pick === l.id ? 'selected' : ''}>${esc(full(l.leader))}</option>`).join('')}</select></label><button class="ghost" data-edit>Aggiorna il mio Grace Lab</button>` : '<p class="hint">Nessun Grace Lab ancora inserito.</p>'}
+  <section class="sec"><h2>Primo inserimento</h2><p class="hint">È la prima volta che compili il censimento.</p><button class="${draft ? 'ghost' : 'save'}" data-new>Inserisci il tuo Grace Lab</button></section>
+  <section class="sec"><h2>Aggiorna</h2><p class="hint"><b>Solo se hai già inviato il tuo Grace Lab</b> con questo modulo e vuoi correggere qualcosa o aggiungere qualcuno. Se è la prima volta, usa «Inserisci il tuo Grace Lab» qui sopra.</p>
+  ${LABS == null ? `<p class="hint">${ui.loadErr ? esc(ui.loadErr) : 'Carico i Grace Lab…'}</p>` : labs.length ? `<label class="f"><span class="k">Il tuo nome (compare solo se hai già inviato)</span><select id="pick"><option value="">Scegli…</option>${labs.map((l) => `<option value="${esc(l.id)}" ${ui.pick === l.id ? 'selected' : ''}>${esc(full(l.leader))}</option>`).join('')}</select></label><button class="ghost" data-edit>Aggiorna il mio Grace Lab</button>` : '<p class="hint">Nessun Grace Lab ancora inserito.</p>'}
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}</section>`;
 }
 
@@ -107,12 +107,14 @@ function viewForm() {
   <div class="two"><label class="f"><span class="k">Nome</span><input data-l="firstName" autocomplete="given-name" value="${esc(L.firstName || '')}"></label><label class="f"><span class="k">Cognome</span><input data-l="lastName" autocomplete="family-name" value="${esc(L.lastName || '')}"></label></div>
   <div class="grp"><span class="k">Sesso</span><div class="chips">${chip('lsex', 'M', '♂ Maschio', L.sex === 'M', 'm')}${chip('lsex', 'F', '♀ Femmina', L.sex === 'F', 'f')}</div></div>
   <label class="f"><span class="k">Data di nascita</span><input type="date" data-l="birth" value="${esc(L.birth || '')}"></label>
-  <div class="two"><label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" data-l="phone" autocomplete="tel" placeholder="${d.editId ? 'Già salvato' : ''}" value="${esc(L.phone || '')}"></label><label class="f"><span class="k">Email</span><input type="email" inputmode="email" data-l="email" autocomplete="email" placeholder="${d.editId ? 'Già salvata' : ''}" value="${esc(L.email || '')}"></label></div>
-  ${d.editId ? '<p class="hint">Telefono ed email: lascia vuoto per tenere quelli già salvati.</p>' : ''}
+  <label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" data-l="phone" autocomplete="tel" placeholder="${d.editId ? 'Già salvato' : ''}" value="${esc(L.phone || '')}"></label>
+  <label class="f"><span class="k">Email</span><input type="email" inputmode="email" data-l="email" autocomplete="email" placeholder="${d.editId ? 'Già salvata' : ''}" value="${esc(L.email || '')}"></label>
+  ${d.editId ? '<p class="hint">Telefono ed email: lascia vuoto per tenere quelli già salvati.</p>' : '<p class="hint">Tutti i campi di questa sezione sono obbligatori.</p>'}
   </section>
   <section class="sec"><h2>Il Grace Lab</h2>
   <div class="grp"><span class="k">Giorno</span><div class="chips">${DAYS.map((x) => chip('day', x, x, d.day === x)).join('')}</div></div>
-  <div class="two"><label class="f"><span class="k">Luogo</span><input data-g="place" placeholder="Es. casa mia, chiesa" value="${esc(d.place || '')}"></label><label class="f"><span class="k">Staff senior</span><input data-g="senior" placeholder="Di riferimento" value="${esc(d.senior || '')}"></label></div>
+  <label class="f"><span class="k">Luogo</span><input data-g="place" placeholder="Es. casa mia, chiesa" value="${esc(d.place || '')}"></label>
+  <label class="f"><span class="k">Componente Staff Senior di riferimento</span><input data-g="senior" placeholder="Nome e cognome" value="${esc(d.senior || '')}"></label>
   </section>
   <section class="sec"><div class="sec-h"><h2>Membri</h2><span class="k">${d.members.filter((m) => m.firstName).length}</span></div>
   <p class="hint">I ragazzi che seguono il tuo Grace Lab (stesso sesso tuo). Se uno è appena arrivato, segna «Neofita».</p>
@@ -168,7 +170,10 @@ document.addEventListener('submit', (ev) => {
   const members = d.members.filter((m) => m.firstName || m.lastName);
   const bad = members.findIndex((m) => !m.firstName || !m.lastName);
   const nofreq = members.findIndex((m) => !m.neofita && !m.freq);
-  ui.error = !L.firstName || !L.lastName ? 'Scrivi il tuo nome e cognome.' : !L.sex ? 'Scegli il tuo sesso.' : !d.day ? 'Scegli il giorno del Grace Lab.'
+  const needContact = !d.editId; /* in aggiornamento telefono ed email sono già salvati */
+  ui.error = !L.firstName || !L.lastName ? 'Scrivi il tuo nome e cognome.' : !L.sex ? 'Scegli il tuo sesso.' : !L.birth ? 'Inserisci la tua data di nascita.'
+    : (needContact && !L.phone) ? 'Inserisci il tuo telefono.' : (L.phone && L.phone.replace(/\D/g, '').length < 6) ? 'Controlla il numero di telefono.'
+    : (needContact && !L.email) ? 'Inserisci la tua email.' : (L.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)) ? 'Controlla l\'email.' : !d.day ? 'Scegli il giorno del Grace Lab.'
     : bad >= 0 ? `Scrivi nome e cognome di ${full(members[bad]) || 'tutti i membri'}.` : nofreq >= 0 ? `Scegli quanto viene ${full(members[nofreq])} (oppure «Neofita»).` : '';
   if (ui.error) { render(); document.querySelector('.err').scrollIntoView({ block: 'center' }); return; }
   const payload = { editId: d.editId, leader: L, day: d.day, place: d.place, senior: d.senior,

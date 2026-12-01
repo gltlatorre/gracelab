@@ -1,4 +1,6 @@
 # Grace Lab
 
-Pagina per inserire i nuovi membri nei Grace Lab di PDG Young.
-I dati non stanno qui: arrivano dal foglio del censimento tramite Apps Script.
+Pagine di PDG Young collegate al foglio del censimento tramite Apps Script (i dati non stanno qui).
+
+- `censimento/` — modulo per i responsabili dei Grace Lab
+- `contatti/` — segnalazioni del team contatti
