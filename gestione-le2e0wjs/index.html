@@ -270,7 +270,7 @@ function viewDb() {
   <div class="row3"><span><b class="mid">${members}</b><span class="k">Membri</span></span><span><b class="mid">${pctT(pct)}</b><span class="k">Frequenza</span></span><span><b class="mid">${fmt1(age)}</b><span class="k">Età media</span></span></div></section>
   <div class="quick"><button class="chip-b ${!ui.f.days.length ? 'on' : ''}" data-quickday="">Tutti</button>${['Giovedì', 'Venerdì', 'Sabato'].map(dayChip).join('')}<span style="flex:1"></span><button class="fbtn" data-open-filter aria-label="Filtri${chips.length ? `, ${chips.length} attivi` : ''}">${ic('filter')}${chips.length ? `<b>${chips.length}</b>` : ''}</button></div>
   ${chips.length ? `<div class="chips">${chips.map(([k, t]) => `<button class="achip" data-clear="${k}" aria-label="Togli il filtro ${esc(t)}">${esc(t)} <span aria-hidden="true">✕</span></button>`).join('')}${chips.length > 1 ? '<button class="achip" data-clear="all">Azzera</button>' : ''}</div>` : ''}
-  <section class="sec"><div class="sec-h"><h2>Gruppi</h2><span class="k legend"><i class="lg-b"></i>presenti <i class="lg-g"></i>iscritti <i class="lg-e"></i>liberi</span></div>
+  <section class="sec"><div class="sec-h"><h2>Gruppi</h2></div>
   ${labs.map(({ l, s }) => `<button class="lab" data-lab="${esc(l.id)}">
     <span class="lab-top">${ring(s.pct, 62)}<span class="lab-t"><span class="lab-name"><i class="sx ${s.sex}"></i>${esc(full(l.leader))}</span><span class="k">${esc([l.day, l.place].filter(Boolean).join(' · ') || 'Giorno da definire')}</span></span></span>
     <span class="lab-nums"><span><b>${s.n}</b> membri</span><span><b>${fmt1(s.age)}</b> anni</span><span><b>${s.eff == null ? '—' : fmt1(s.eff)}</b> presenti</span></span>
