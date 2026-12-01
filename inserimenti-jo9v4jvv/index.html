@@ -344,7 +344,7 @@ function readForm() {
   if (!form) return;
   const fd = new FormData(form);
   Object.assign(ui.form, { firstName: fd.get('firstName'), lastName: fd.get('lastName'), sex: fd.get('sex') || '', birth: fd.get('birth'), phone: fd.get('phone'), neofita: !!fd.get('neofita'), freq: fd.get('freq') || '', day: fd.get('day') || ui.form.day || '' });
-  ui.chosen = fd.get('lab') || ui.chosen;
+  if (form.querySelector('[name="lab"]')) ui.chosen = fd.get('lab') || ''; /* «Nessuno» deve poter togliere la scelta */
 }
 /* Ridisegna mantenendo il campo attivo */
 function rerender() {
@@ -366,7 +366,7 @@ document.addEventListener('click', (ev) => {
   const lab = t.closest('[data-lab]'); if (lab) { ui.lab = lab.dataset.lab; render(); window.scrollTo(0, 0); return; }
   if (t.closest('[data-back]')) { ui.lab = null; render(); return; }
   const add = t.closest('[data-add-to]'); if (add) { ui.tab = 'new'; ui.formOpen = true; ui.queueId = ''; ui.form = {}; ui.chosen = add.dataset.addTo; ui.lab = null; ui.done = null; render(); window.scrollTo(0, 0); return; }
-  const pick = t.closest('[data-pick]'); if (pick) { readForm(); ui.chosen = pick.dataset.pick; render(); return; }
+  const pick = t.closest('[data-pick]'); if (pick) { readForm(); ui.chosen = ui.chosen === pick.dataset.pick ? '' : pick.dataset.pick; render(); return; }
   if (t.closest('[data-noday]')) { readForm(); ui.form.day = ''; render(); return; }
   const rl = CAN_EDIT_LABS && t.closest('[data-rmlab]');
   if (rl) {
