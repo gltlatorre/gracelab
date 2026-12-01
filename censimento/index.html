@@ -133,6 +133,8 @@ function viewForm() {
   <div class="grp"><span class="k">Giorno in cui si svolge il Grace Lab</span><div class="chips">${DAYS.map((x) => chip('day', x, x, d.day === x)).join('')}</div></div>
   ${d.day === 'Altro' ? `<label class="f"><span class="k">Quale giorno?</span><input data-g="dayOther" placeholder="Es. Martedì, ogni due settimane la domenica" value="${esc(d.dayOther || '')}"></label>` : ''}
   <label class="f"><span class="k">Luogo</span><input data-g="place" placeholder="Es. casa mia, chiesa" value="${esc(d.place || '')}"></label>
+  <label class="f"><span class="k">C'è qualcuno che ti assiste?</span><select data-g="hasAssistant"><option value="">Scegli…</option><option value="si" ${d.hasAssistant === 'si' ? 'selected' : ''}>Sì</option><option value="no" ${d.hasAssistant === 'no' ? 'selected' : ''}>No</option></select></label>
+  ${d.hasAssistant === 'si' ? `<label class="f"><span class="k">Inserisci il nome del tuo assistente</span><input data-g="assistant" placeholder="Nome e cognome" value="${esc(d.assistant || '')}"></label>` : ''}
   <label class="f"><span class="k">Componente Staff Senior di riferimento</span><input data-g="senior" placeholder="Nome e cognome" value="${esc(d.senior || '')}"></label>
   </section>
   <section class="sec"><div class="sec-h"><h2>Membri</h2><span class="k">${d.members.filter((m) => m.firstName).length}</span></div>
@@ -163,13 +165,15 @@ function read() {
 /* Apre l'aggiornamento di un Grace Lab già inviato. Se arriva da un nuovo inserimento con lo stesso nome,
    tiene quello che era già stato scritto: dati personali compilati e membri non ancora presenti. */
 /* Giovedì/Venerdì/Sabato restano chip; qualsiasi altro testo diventa «Altro» con il campo libero compilato */
+/* Sul foglio «Assistente» contiene il nome, oppure «No»; vuoto = non ancora indicato */
+function splitAssistant(v) { const t = String(v || '').trim(); return !t ? { hasAssistant: '', assistant: '' } : /^no$/i.test(t) ? { hasAssistant: 'no', assistant: '' } : { hasAssistant: 'si', assistant: t }; }
 function splitDay(v) { const t = String(v || '').trim(); if (!t) return { day: '', dayOther: '' }; const main = DAYS.slice(0, 3).find((x) => x.toLowerCase() === t.toLowerCase()); return main ? { day: main, dayOther: '' } : { day: 'Altro', dayOther: t === 'Altro' ? '' : t }; }
 function openEdit(l, typed) {
   const own = l.members.map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth || '', freq: m.freq || '', neofita: !!m.neofita }));
-  const d = { editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, ...splitDay(l.day), place: l.place || '', senior: l.senior || '', members: own, extras: [] };
+  const d = { editId: l.id, leader: { firstName: l.leader.firstName, lastName: l.leader.lastName, sex: l.leader.sex || l.sex || '', birth: l.leader.birth || '' }, ...splitDay(l.day), ...splitAssistant(l.assistant), place: l.place || '', senior: l.senior || '', members: own, extras: [] };
   if (typed) {
     ['sex', 'birth', 'phone', 'email'].forEach((k) => { if (typed.leader[k]) d.leader[k] = typed.leader[k]; });
-    ['day', 'dayOther', 'place', 'senior'].forEach((k) => { if (typed[k]) d[k] = typed[k]; });
+    ['day', 'dayOther', 'place', 'senior', 'hasAssistant', 'assistant'].forEach((k) => { if (typed[k]) d[k] = typed[k]; });
     const have = new Set(own.concat(d.extras).map((m) => nameKey(m.firstName, m.lastName)));
     typed.members.filter((m) => m.firstName && !have.has(nameKey(m.firstName, m.lastName))).forEach((m) => d.members.push(m));
     ui.merged = true;
@@ -206,6 +210,7 @@ document.addEventListener('click', (ev) => {
 });
 function updateDup() { const box = document.getElementById('dup'); if (!box || ui.d.editId) return; const html = dupBox(existingLab(ui.d.leader)); if (box.innerHTML !== html) box.innerHTML = html; }
 document.addEventListener('change', (ev) => { if (ev.target.closest('#lf') && ev.target.name === 'day') { read(); render(); const o = document.querySelector('[data-g="dayOther"]'); if (o) o.focus(); return; }
+  if (ev.target.closest('#lf') && ev.target.dataset.g === 'hasAssistant') { read(); render(); const a = document.querySelector('[data-g="assistant"]'); if (a) a.focus(); return; }
   if (ev.target.closest('#lf')) { read(); if (ev.target.dataset.l === 'firstName' || ev.target.dataset.l === 'lastName') updateDup(); } });
 document.addEventListener('input', (ev) => { if (ev.target.closest('#lf')) read(); if (ev.target.id === 'q') { ui.q = ev.target.value; document.getElementById('res').innerHTML = results(); } });
 document.addEventListener('submit', (ev) => {
@@ -219,10 +224,10 @@ document.addEventListener('submit', (ev) => {
   if (dup) { ui.error = ''; render(); document.getElementById('dup').scrollIntoView({ block: 'center' }); return; }
   ui.error = !L.firstName || !L.lastName ? 'Scrivi il tuo nome e cognome.' : !L.sex ? 'Scegli il tuo sesso.' : !L.birth ? 'Inserisci la tua data di nascita.'
     : (needContact && !L.phone) ? 'Inserisci il tuo telefono.' : (L.phone && L.phone.replace(/\D/g, '').length < 6) ? 'Controlla il numero di telefono.'
-    : (needContact && !L.email) ? 'Inserisci la tua email.' : (L.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)) ? 'Controlla l\'email.' : !d.day ? 'Scegli il giorno in cui si svolge il Grace Lab.' : (d.day === 'Altro' && !d.dayOther) ? 'Scrivi in che giorno si svolge il Grace Lab.' : !members.length ? 'Aggiungi almeno un membro del tuo Grace Lab.'
+    : (needContact && !L.email) ? 'Inserisci la tua email.' : (L.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)) ? 'Controlla l\'email.' : !d.day ? 'Scegli il giorno in cui si svolge il Grace Lab.' : (d.day === 'Altro' && !d.dayOther) ? 'Scrivi in che giorno si svolge il Grace Lab.' : !d.hasAssistant ? 'Indica se c\'è qualcuno che ti assiste.' : (d.hasAssistant === 'si' && !d.assistant) ? 'Inserisci il nome del tuo assistente.' : !members.length ? 'Aggiungi almeno un membro del tuo Grace Lab.'
     : bad >= 0 ? `Scrivi nome e cognome di ${full(members[bad]) || 'tutti i membri'}.` : nofreq >= 0 ? `Scegli quanto viene ${full(members[nofreq])} (oppure «Neofita»).` : '';
   if (ui.error) { render(); document.querySelector('.err').scrollIntoView({ block: 'center' }); return; }
-  const payload = { editId: d.editId, leader: L, day: d.day === 'Altro' ? d.dayOther : d.day, place: d.place, senior: d.senior,
+  const payload = { editId: d.editId, leader: L, day: d.day === 'Altro' ? d.dayOther : d.day, assistant: d.hasAssistant === 'si' ? d.assistant : 'No', place: d.place, senior: d.senior,
     members: members.map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth, neofita: !!m.neofita, freq: m.neofita ? '' : (FREQS.find((f) => f[0] === m.freq) || [, ''])[1] })) };
   const fin = () => { ui.saving = false; ui.done = { name: full(L), n: members.length }; ui.mode = 'done'; clearDraft(); LABS = null; load(); render(); window.scrollTo(0, 0); };
   if (!online) { fin(); return; }
