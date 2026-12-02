@@ -14,6 +14,7 @@
 html, body { margin: 0; background: #FFFFFF; overflow-x: clip; }
 body { color: var(--ink); font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
 button, input, select, textarea { font: inherit; color: inherit; }
+label.f select { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--soft); font-size: 17px; font-weight: 600; -webkit-appearance: none; appearance: none; }
 main { max-width: 560px; margin: 0 auto; padding: 24px 20px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 30px; }
 .k { display: block; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
 h1 { margin: 0; font-size: 50px; line-height: 48px; font-weight: 800; letter-spacing: -2.2px; }
@@ -32,7 +33,8 @@ label.f input:focus, label.f textarea:focus { outline: 2px solid var(--ink); out
 .chip span { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 12px; background: var(--soft); font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
 .chip input:checked + span { background: var(--ink); color: #FFFFFF; } .chip.m input:checked + span { background: var(--m); } .chip.f input:checked + span { background: var(--f); }
 .chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-.save { width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; cursor: pointer; }
+#cf { display: flex; flex-direction: column; gap: 30px; }
+.save { margin-top: 6px; width: 100%; height: 58px; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; cursor: pointer; }
 .save[disabled] { opacity: .5; }
 .err { margin: 0; color: #D64000; font-weight: 600; }
 .done { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -71,25 +73,27 @@ function view() {
   <div class="grp"><span class="k">Sesso</span><div class="chips">${chip('sex', 'M', '♂ Maschio', 'm')}${chip('sex', 'F', '♀ Femmina', 'f')}</div></div>
   <div class="two"><label class="f"><span class="k">Data di nascita</span><input type="date" name="birth" value="${esc(f.birth || '')}"></label><label class="f"><span class="k">Telefono</span><input type="tel" inputmode="tel" name="phone" autocomplete="off" value="${esc(f.phone || '')}" placeholder="Es. 333 123 4567"></label></div>
   <div class="grp"><span class="k">Giorno preferito (facoltativo)</span><div class="chips">${DAYS.map((d) => chip('day', d, d)).join('')}</div></div>
+  <label class="f"><span class="k">È venuto con</span><select name="with"><option value="nessuno"${f.with === 'altro' ? '' : ' selected'}>Nessuno</option><option value="altro"${f.with === 'altro' ? ' selected' : ''}>Inserisci nome</option></select></label>
+  ${f.with === 'altro' ? `<label class="f"><span class="k">Nome di chi l'ha portato</span><input name="withName" autocomplete="off" value="${esc(f.withName || '')}" placeholder="Nome e cognome"></label>` : ''}
   <label class="f"><span class="k">Note (facoltativo)</span><textarea name="note" placeholder="Dove l'avete conosciuto, chi l'ha invitato, interessi…">${esc(f.note || '')}</textarea></label></section>
-  <section class="sec"><h2>Chi lo segnala</h2><label class="f"><span class="k">Il tuo nome · obbligatorio</span><input name="by" required autocomplete="name" value="${esc(f.by != null ? f.by : by)}"></label></section>
+  <section class="sec"><h2>Il tuo nome</h2><label class="f"><span class="k">Nome e cognome · obbligatorio</span><input name="by" required autocomplete="name" value="${esc(f.by != null ? f.by : by)}"></label></section>
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
-  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Invio…' : 'Invia al responsabile'}</button>
+  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Invio…' : 'Invia'}</button>
   </form>`;
 }
 function render() { document.getElementById('app').innerHTML = view(); }
-function read() { const fd = new FormData(document.getElementById('cf')); ['firstName', 'lastName', 'sex', 'birth', 'phone', 'day', 'note', 'by'].forEach((k) => { ui.f[k] = (fd.get(k) || '').trim(); }); }
+function read() { const fd = new FormData(document.getElementById('cf')); ['firstName', 'lastName', 'sex', 'birth', 'phone', 'day', 'note', 'by', 'with', 'withName'].forEach((k) => { ui.f[k] = (fd.get(k) || '').trim(); }); }
 document.addEventListener('submit', async (ev) => {
   ev.preventDefault(); read();
   const f = ui.f;
-  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : (!f.birth && !f.phone) ? 'Inserisci almeno la data di nascita o il telefono.' : !f.by ? 'Scrivi il tuo nome.' : '';
+  ui.error = !f.firstName || !f.lastName ? 'Scrivi nome e cognome.' : !f.sex ? 'Scegli il sesso.' : (!f.birth && !f.phone) ? 'Inserisci almeno la data di nascita o il telefono.' : (f.with === 'altro' && !f.withName) ? 'Scrivi il nome di chi l\'ha portato.' : !f.by ? 'Scrivi il tuo nome.' : '';
   if (ui.error) { render(); return; }
   try { localStorage.setItem('contatti.by', f.by); } catch (e) { /* facoltativo */ }
   const name = `${f.firstName} ${f.lastName}`;
   if (!online) { ui.done = name; ui.f = {}; render(); return; }
   ui.saving = true; render();
   try {
-    const res = await fetch(apiBase(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'contact', contact: f }) });
+    const res = await fetch(apiBase(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'contact', contact: { ...f, note: [f.with === 'altro' && f.withName ? `È venuto con: ${f.withName}` : '', f.note].filter(Boolean).join(' · ') } }) });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error || 'Errore');
     ui.done = name; ui.f = {}; ui.error = '';
@@ -97,7 +101,7 @@ document.addEventListener('submit', async (ev) => {
   ui.saving = false; render(); window.scrollTo(0, 0);
 });
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-again]')) { ui.done = null; render(); } });
-document.addEventListener('change', (ev) => { if (ev.target.closest('#cf')) read(); });
+document.addEventListener('change', (ev) => { if (ev.target.closest('#cf')) { read(); if (ev.target.name === 'with') { render(); const w = document.querySelector('[name="withName"]'); if (w) w.focus(); } } });
 render();
 </script>
 </body>
