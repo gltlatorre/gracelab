@@ -335,7 +335,12 @@ function viewNew() {
   <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Salvataggio…' : ui.chosen ? 'Inserisci nel Grace Lab' : fromQueue ? 'Scegli un Grace Lab' : 'Aggiungi alla lista Da inserire'}</button>
   </form>`;
 }
+/* Nomi con l'iniziale maiuscola (parti tutte minuscole o tutte maiuscole: «mario» → «Mario», «d'angelo» → «D'Angelo») */
+const capName = (v) => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').split(/([\s'’-])/).map((w) => (w && /\p{L}/u.test(w) && (w === w.toLowerCase() || w === w.toUpperCase()) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)).join('');
+const capPerson = (x) => { if (x) { x.firstName = capName(x.firstName); x.lastName = capName(x.lastName); } return x; };
+const capLabs = (labs) => { (labs || []).forEach((l) => { capPerson(l.leader); (l.members || []).forEach(capPerson); }); return labs; };
 function render() {
+  if (DATA) { capLabs(DATA.labs); (DATA.queue || []).forEach(capPerson); }
   const qb = document.getElementById('qbadge'); if (qb) { const n = DATA && DATA.queue ? DATA.queue.length : 0; qb.hidden = !n; qb.textContent = n; }
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === ui.tab));
   const el = document.getElementById('app');

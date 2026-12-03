@@ -238,9 +238,13 @@ document.addEventListener('submit', (ev) => {
   ui.saving = true; render();
   api('POST', { action: 'lab', lab: payload }).then(fin).catch((e) => { ui.saving = false; ui.error = (e && e.message) || 'Invio non riuscito. Riprova.'; render(); });
 });
+/* Nomi con l'iniziale maiuscola (parti tutte minuscole o tutte maiuscole: «mario» → «Mario», «d'angelo» → «D'Angelo») */
+const capName = (v) => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').split(/([\s'’-])/).map((w) => (w && /\p{L}/u.test(w) && (w === w.toLowerCase() || w === w.toUpperCase()) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w)).join('');
+const capPerson = (x) => { if (x) { x.firstName = capName(x.firstName); x.lastName = capName(x.lastName); } return x; };
+const capLabs = (labs) => { (labs || []).forEach((l) => { capPerson(l.leader); (l.members || []).forEach(capPerson); }); return labs; };
 function load() {
   if (!online) { LABS = DEMO.labs; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } render(); return; }
-  api('GET').then((data) => { LABS = data.labs || []; ui.loadErr = ''; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } if (ui.mode === 'start' || ui.mode === 'loading') render(); })
+  api('GET').then((data) => { LABS = capLabs(data.labs || []); ui.loadErr = ''; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } if (ui.mode === 'start' || ui.mode === 'loading') render(); })
     .catch(() => { ui.loadErr = 'Non riesco a caricare i Grace Lab: puoi comunque fare un nuovo inserimento.'; if (ui.mode === 'start' || ui.mode === 'loading') render(); });
 }
 render(); load();
