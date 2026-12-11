@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" href="https://gltlatorre.github.io/gracelab/assets/favicon.png">
 <link rel="apple-touch-icon" href="https://gltlatorre.github.io/gracelab/assets/apple-touch-icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Winter Camp · Stanze</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -124,6 +124,76 @@
   .edit .in{background:#fff}
   .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,8px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .m-only{display:none}
+  /* ---------- telefono ---------- */
+  @media (max-width:760px){
+    .app{display:block}
+    nav.side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;z-index:20;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:0;border-right:none;border-top:1px solid var(--line);background:#fff}
+    nav.side .brand{display:none}
+    nav.side .demo{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;margin:0;padding:3px 9px;font-size:11px;pointer-events:none;background:rgba(255,255,255,.94);border-radius:999px}
+    .nav{flex-direction:row;flex:1;justify-content:space-around}
+    .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px;flex:1;align-items:center}
+    .nav a .n{display:none}
+    .nav a svg.i{width:20px;height:20px}
+    main{padding:34px 16px calc(84px + env(safe-area-inset-bottom));gap:20px}
+    h1{font-size:30px}
+    .stats{gap:6px 14px;font-size:12px}
+    .head .btn{height:32px}
+    .in,.sel,select,input{font-size:16px}
+    .row{gap:10px}
+    .row .fld{flex:1 1 calc(50% - 10px);min-width:0}
+    .row .fld .in,.row .fld .sel,.fld input,.fld select{width:100%!important}
+    .row .fld[style*="margin-left:auto"]{margin-left:0!important;flex-basis:100%}
+    .chips{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+    .chip{flex:none}
+    /* iscritti: una scheda per persona */
+    table.isc thead{display:block;margin-bottom:2px}
+    table.isc thead tr{display:flex;gap:16px}
+    table.isc thead th{border:none;padding:0 0 8px}
+    table.isc thead th:not(.sth){display:none}
+    table.isc thead th.colhide{display:none}
+    table.isc tbody{display:block}
+    table.isc tbody tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}
+    table.isc tbody tr::after{content:"";flex-basis:100%;order:5}
+    table.isc td{display:block;padding:0;border:none;background:none!important}
+    table.isc td.colhide{display:none}
+    table.isc .c-dot{order:1;width:14px}
+    table.isc .c-nome{order:2;font-size:15px}
+    table.isc .c-stanza{order:4;margin-left:auto}
+    table.isc tbody tr::before{content:"";order:6;width:14px}
+    table.isc .c-info{order:7;font-size:12px;color:var(--muted)}
+    table.isc .c-info+.c-info::before{content:"· "}
+    table.isc .c-empty{display:none}
+    .m-only{display:inline}
+    .rsel{width:auto;max-width:150px;text-align:right}
+    /* preferenze */
+    .tabs{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+    .tabs button{flex:none}
+    .phead{grid-template-columns:1fr auto auto;gap:6px 10px;padding:12px 0}
+    .phead .pmates{grid-column:1/-1;order:5;font-size:13px;gap:2px 12px}
+    .pbody{padding:12px;margin:0 -4px 14px}
+    .pbody thead{display:none}
+    .pbody table,.pbody tbody{display:block}
+    .pbody tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 0;border-bottom:1px solid #E8E9EC}
+    .pbody td{display:block;padding:0;border:none}
+    .pbody td:nth-child(2){flex:1 1 auto}
+    .pbody td:nth-child(3),.pbody td:nth-child(4){flex-basis:100%;padding-left:26px;font-size:12px}
+    .pbody td:nth-child(5){margin-left:auto}
+    .pbody .row .sel,.pbody .row .btn{flex:1 1 100%}
+    .pbody .row > span[style*="flex:1"]{display:none}
+    .legend{gap:6px 12px}
+    .pbody td.m-hide{display:none}
+    /* stanze */
+    .pavh{gap:8px 10px}
+    .pavh h2{flex-basis:100%;font-size:19px}
+    .pavh .sum{margin-left:0}
+    .rooms{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .edit .row .fld{flex-basis:100%}
+    .edit .row .btn{flex:1}
+    .eposti{grid-template-columns:1fr}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100% - 32px)}
+    #login .fld{flex-basis:100%}
+  }
 </style>
 </head>
 <body>
@@ -300,9 +370,9 @@ function prRow(x){
       ${all.map(({m,r,ruolo})=>`<tr>
         <td>${m.p?`<input type="checkbox" class="selm" data-id="${m.p.id}" ${m.p.stanza?'':'checked'}>`:''}</td>
         <td><span style="display:inline-flex;align-items:center;gap:8px">${m.p?dot(m.p.sesso,catLabel(m.p.sesso)):''}<b style="font-weight:500">${esc(m.p?full(m.p):m.raw)}</b>${ruolo?`<span class="muted small">${ruolo}</span>`:''}</span></td>
-        <td>${!r||r==='na'?'<span class="muted">—</span>':r==='ok'?ic('ok')+' Sì':r==='no'?`${ic('no')} <span style="color:var(--red)">Non ha indicato ${esc(x.s.p?x.s.p.nome:x.pr.nome)}</span>`:`${ic('wait')} <span class="muted">Non ha inviato</span>`}</td>
-        <td class="small">${m.st==='ok'?'<span class="muted">Ok</span>':ic(m.st)+' '+esc(m.nota)}</td>
-        <td>${m.p?roomTxt(m.p):'<span class="muted">—</span>'}</td></tr>`).join('')}
+        <td${!r||r==='na'?' class="m-hide"':''}>${!r||r==='na'?'<span class="muted">—</span>':r==='ok'?ic('ok')+' Sì':r==='no'?`${ic('no')} <span style="color:var(--red)">Non ha indicato ${esc(x.s.p?x.s.p.nome:x.pr.nome)}</span>`:`${ic('wait')} <span class="muted">Non ha inviato</span>`}</td>
+        <td class="small${m.st==='ok'?' m-hide':''}">${m.st==='ok'?'<span class="muted">Ok</span>':ic(m.st)+' '+esc(m.nota)}</td>
+        <td${m.p&&m.p.stanza?'':' class="m-hide"'}>${m.p?roomTxt(m.p):'<span class="muted">—</span>'}</td></tr>`).join('')}
       </tbody></table>
       <div class="row" style="margin-top:14px;align-items:center">
         <select class="sel selroom" style="background:#fff"><option value="">Scegli stanza</option>${ref?roomOpts(ammesse(ref),1+x.pr.compagni.length):''}</select>
@@ -394,7 +464,7 @@ const cols=new Set(COLS.map(c=>c[0]));let fq='',fs='',fc='',fci='',fst='',sk=nul
 const CMP={nome:(a,b)=>a.nome.localeCompare(b.nome,'it')||a.cognome.localeCompare(b.cognome,'it'),
   cognome:(a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it'),eta:(a,b)=>a.eta-b.eta};
 function sortTh(k,l,cls=''){const on=sk===k;
-  return `<th class="${cls}"><button class="sortb${on?' on':''}" data-sort="${k}">${l}${on?ic(sd===1?'up':'down',sd===1?'crescente':'decrescente'):''}</button></th>`;}
+  return `<th class="sth ${cls}"><button class="sortb${on?' on':''}" data-sort="${k}">${l}${on?ic(sd===1?'up':'down',sd===1?'crescente':'decrescente'):''}</button></th>`;}
 function vIscritti(){
   const chiese=[...new Set(iscritti.map(p=>p.chiesa))].sort(),citta=[...new Set(iscritti.map(p=>p.citta))].sort();
   const L=iscritti.filter(p=>(!fq||norm(full(p)).includes(norm(fq)))&&(!fs||p.sesso===fs)&&(!fc||p.chiesa===fc)&&(!fci||p.citta===fci)&&(!fst||(fst==='con'?p.stanza:!p.stanza)));
@@ -416,13 +486,13 @@ function vIscritti(){
     <div class="fld"><label for="fst">Stanza</label>${sel('fst',fst,'Tutti',[['senza','Senza stanza'],['con','Con stanza']])}</div>
     <div class="fld" style="margin-left:auto"><label>Colonne</label><div class="chips">${COLS.map(([k,l])=>`<button class="chip${cols.has(k)?' on':''}" data-col="${k}">${l}</button>`).join('')}</div></div>
   </div>
-  <div style="overflow-x:auto"><table>
+  <div style="overflow-x:auto"><table class="isc">
     <thead><tr><th style="width:18px"></th>${sortTh('nome','Nome')}${sortTh('cognome','Cognome')}${sortTh('eta','Età',h('eta'))}<th class="${h('chiesa')}">Chiesa</th><th class="${h('citta')}">Città</th><th class="${h('stanza')}">Stanza</th><th class="${h('pad')}">Padiglione</th></tr></thead>
     <tbody>${L.map(p=>{const s=p.stanza&&roomById(p.stanza);const over=s&&stato(s)==='over';
-      return `<tr><td>${dot(p.sesso,catLabel(p.sesso))}</td><td style="font-weight:500">${esc(p.nome)}</td><td>${esc(p.cognome)}</td>
-      <td class="tab ${h('eta')}">${p.eta}</td><td class="${h('chiesa')}">${esc(p.chiesa)}</td><td class="${h('citta')}">${esc(p.citta)}</td>
-      <td class="${h('stanza')}" style="white-space:nowrap"><select class="rsel${p.stanza?'':' empty'}" data-ass="${p.id}" style="${over?'color:var(--red);font-weight:500':''}"><option value="">—</option>${roomOpts(ammesse(p),1,p.stanza)}</select>${over?ic('warn','Stanza in over'):''}</td>
-      <td class="${h('pad')}">${s?esc(padOf(s).nome):'<span class="muted">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
+      return `<tr><td class="c-dot">${dot(p.sesso,catLabel(p.sesso))}</td><td class="c-nome" style="font-weight:500">${esc(p.nome)}</td><td class="c-nome">${esc(p.cognome)}</td>
+      <td class="c-info tab ${h('eta')}">${p.eta}${p.eta!==''?'<span class="m-only"> anni</span>':''}</td><td class="c-info ${h('chiesa')}">${esc(p.chiesa)}</td><td class="c-info ${h('citta')}">${esc(p.citta)}</td>
+      <td class="c-stanza ${h('stanza')}" style="white-space:nowrap"><select class="rsel${p.stanza?'':' empty'}" data-ass="${p.id}" style="${over?'color:var(--red);font-weight:500':''}"><option value="">—</option>${roomOpts(ammesse(p),1,p.stanza)}</select>${over?ic('warn','Stanza in over'):''}</td>
+      <td class="c-info ${h('pad')}${s?'':' c-empty'}">${s?esc(padOf(s).nome):'<span class="muted">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
   ${L.length?'':'<p class="muted">Nessun iscritto con questi filtri.</p>'}
   <p class="small muted" style="margin:0">${L.length} di ${iscritti.length} · ${dot('M')} maschio &nbsp; ${dot('F')} femmina &nbsp; ${dot('Famiglia')} famiglia</p>`;
 }
