@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="https://gltlatorre.github.io/gracelab/assets/favicon.png">
+<link rel="apple-touch-icon" href="https://gltlatorre.github.io/gracelab/assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Winter Camp · Stanze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16181D;--muted:#8A8F98;--faint:#C4C8CE;--line:#EEEFF1;--soft:#F6F7F8;
+    --red:#E5484D;--redsoft:#FFF0F0;--green:#30A46C;--amber:#E39B0B;
+    --m:#3B82F6;--f:#EC4899;--fam:#8B5CF6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  .app{display:flex;min-height:100vh}
+  /* barra laterale */
+  nav.side{width:208px;flex:none;padding:28px 16px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;border-right:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:600}
+  .brand i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;color:var(--muted);text-decoration:none;cursor:pointer}
+  .nav a:hover{color:var(--ink)}
+  .nav a.on{color:var(--ink);background:var(--soft);font-weight:500}
+  .nav a .n{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+  .demo{margin-top:auto;font-size:12px;color:var(--muted);padding:0 8px;display:flex;align-items:center;gap:7px}
+  .d-{background:var(--faint)}
+  main{flex:1;min-width:0;padding:36px 48px 64px;display:flex;flex-direction:column;gap:28px;max-width:1240px}
+  /* testate */
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  h1{margin:0;font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+  .stats{display:flex;gap:22px;margin-top:6px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+  .stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-right:3px}
+  .stats b.r{color:var(--red)} .stats b.a{color:var(--amber)}
+  svg.i{width:16px;height:16px;flex:none;vertical-align:-3px}
+  svg.s{width:14px;height:14px;vertical-align:-2px}
+  .muted{color:var(--muted)} .small{font-size:12px} .tab{font-variant-numeric:tabular-nums}
+  /* pallini delle tipologie */
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+  .d-M{background:var(--m)} .d-F{background:var(--f)} .d-Famiglia{background:var(--fam)}
+  .cat{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+  /* controlli */
+  .fld{display:flex;flex-direction:column;gap:4px}
+  .fld label{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .in,.sel{height:34px;border:none;background:var(--soft);border-radius:8px;padding:0 10px;outline:none}
+  .in:focus,.sel:focus{box-shadow:0 0 0 1.5px var(--ink)}
+  .sel{padding-right:6px;cursor:pointer}
+  .row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .btn{height:34px;border:none;border-radius:8px;background:var(--ink);color:#fff;padding:0 14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn.ghost{background:var(--soft);color:var(--ink)}
+  .lnk{border:none;background:none;padding:0;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:5px;font-size:13px}
+  .lnk:hover{color:var(--ink)} .lnk.red:hover{color:var(--red)}
+  .tabs{display:flex;gap:18px;border-bottom:1px solid var(--line)}
+  .tabs button{border:none;background:none;padding:0 0 10px;cursor:pointer;color:var(--muted);border-bottom:1.5px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+  .chips{display:flex;gap:4px;flex-wrap:wrap}
+  .chip{border:none;background:none;height:28px;padding:0 10px;border-radius:999px;cursor:pointer;color:var(--faint);display:inline-flex;align-items:center;gap:6px;font-size:13px}
+  .chip.on{background:var(--soft);color:var(--ink)}
+  .chip .dot{opacity:.35}.chip.on .dot{opacity:1}
+  /* tabelle */
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:0 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:hover td{background:#FBFBFC}
+  .sortb{border:none;background:none;padding:0;cursor:pointer;color:inherit;text-transform:inherit;letter-spacing:inherit;font-weight:inherit;display:inline-flex;align-items:center;gap:3px}
+  .sortb:hover,.sortb.on{color:var(--ink)}
+  .rsel{border:none;background:transparent;cursor:pointer;padding:4px 6px;margin-left:-6px;border-radius:6px;font-variant-numeric:tabular-nums;width:104px}
+  .rsel:hover{background:var(--soft)}
+  .rsel.empty{color:var(--faint)}
+  .colhide{display:none}
+  /* preferenze */
+  .pr{border-bottom:1px solid var(--line)}
+  .phead{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,2.2fr) 24px 18px;gap:16px;align-items:center;padding:14px 0;cursor:pointer}
+  .pname{font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pmates{display:flex;flex-wrap:wrap;gap:4px 16px;color:#3A3F47}
+  .pmates span{display:inline-flex;align-items:center;gap:4px}
+  .badge{font-size:11px;font-weight:500;color:var(--amber);background:#FFF6E5;border-radius:999px;padding:1px 7px}
+  .pbody{background:var(--soft);border-radius:12px;padding:16px 18px;margin:0 0 16px}
+  .pbody td{border-bottom-color:#E8E9EC}.pbody tbody tr:hover td{background:none}
+  .pbody th{border-bottom-color:#E8E9EC}
+  input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink);margin:0;cursor:pointer}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  /* stanze */
+  .pav{display:flex;flex-direction:column;gap:14px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+  .pavh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .pavh h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .eposti{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:14px}
+  .eposti label{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border-radius:8px;padding:4px 4px 4px 10px;font-weight:600;font-variant-numeric:tabular-nums}
+  .eposti input{width:44px;height:28px;border:none;background:var(--soft);border-radius:6px;text-align:center;outline:none}
+  .eposti input:focus{box-shadow:0 0 0 1.5px var(--ink)}
+  .edit .sub{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:16px}
+  .pavh .sum{margin-left:auto;font-size:13px;color:var(--muted)}
+  .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:start}
+  .room{background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .room.over{background:var(--redsoft)}
+  .room .rt{display:flex;justify-content:space-between;align-items:center}
+  .room .rn{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .room .rc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px}
+  .room.over .rc{color:var(--red);font-weight:600}
+  .beds{display:flex;gap:4px;flex-wrap:wrap}
+  .bed{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--faint)}
+  .bed.x{background:var(--red);box-shadow:none}
+  .bed.d-M,.bed.d-F,.bed.d-Famiglia{box-shadow:none}
+  .room ul{list-style:none;margin:0;padding:0;font-size:12px;color:#3A3F47;line-height:1.6}
+  .room .posti{margin-top:auto;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+  .room .posti input{width:16px;border:none;background:transparent;padding:0;font-size:12px;color:var(--ink);text-align:left;border-radius:4px;-moz-appearance:textfield}
+  .room .posti input::-webkit-inner-spin-button{display:none}
+  .room .posti input:focus{outline:1.5px solid var(--ink)}
+  .edit{background:var(--soft);border-radius:12px;padding:16px}
+  .room.shut{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .room.shut .rn{color:var(--muted)}
+  .closed{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--muted)}
+  .bed.off{box-shadow:none;background:var(--line)}
+  .room .posti{justify-content:space-between}
+  .lockb{border:none;background:none;padding:0;cursor:pointer;color:var(--faint);display:inline-flex;align-items:center;gap:3px;font-size:12px}
+  .room:hover .lockb{color:var(--muted)} .lockb:hover{color:var(--ink)!important}
+  .eposti select{border:none;background:var(--soft);border-radius:6px;height:28px;font-size:12px;padding:0 4px;cursor:pointer}
+  .edit .in{background:#fff}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,8px);background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="brand"><i></i>Winter Camp</div>
+    <div class="nav">
+      <a data-v="iscritti" class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3.1 4 1.6 4.5 4.3"/></svg>Iscritti<span class="n" id="n-iscr"></span></a>
+      <a data-v="pref"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/></svg>Preferenze<span class="n" id="n-pref"></span></a>
+      <a data-v="stanze"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/></svg>Stanze<span class="n" id="n-stanze"></span></a>
+    </div>
+    <div class="demo" id="sync">Carico i dati…</div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ---------- icone ---------- */
+const SVG={
+  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  no:'<path d="M7 7l10 10M17 7L7 17"/>',
+  wait:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>',
+  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+  fix:'<path d="M5 19h3.5L19 8.5 15.5 5 5 15.5z"/>',
+  ask:'<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.4M12 16.6v.1"/>',
+  chev:'<path d="M8 10l4 4 4-4"/>',
+  trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',
+  bed:'<path d="M3 18V7M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5"/><circle cx="7" cy="11" r="1.8"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/>',
+  ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down:'<path d="M12 5v14M6 13l6 6 6-6"/>'
+};
+const COL={ok:'var(--green)',no:'var(--red)',wait:'var(--faint)',warn:'var(--red)',fix:'var(--muted)',ask:'var(--amber)'};
+const ic=(k,title,cls='s')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="${COL[k]||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${title?` aria-label="${esc(title)}"`:' aria-hidden="true"'}>${title?`<title>${esc(title)}</title>`:''}${SVG[k]}</svg>`;
+const dot=(c,t)=>`<span class="dot d-${c}"${t?` title="${esc(t)}"`:''}></span>`;
+/* ---------- dati: arrivano dal foglio Google tramite lo script ---------- */
+const CAT={M:'Maschi',F:'Femmine',Famiglia:'Famiglie'};
+let iscritti=[],prefs=[],padiglioni=[],stanze=[],padid=0,loaded=false,loadError='',pending=0,lastSync=null;
+const ids={};let nextId=0;const idOf=k=>ids[k]||(ids[k]=++nextId); // id stabili tra un aggiornamento e l'altro
+const roomById=id=>stanze.find(s=>s.id===String(id));
+function applyData(d){
+  iscritti=d.iscritti.map(p=>({...p,id:idOf('P:'+p.key)}));
+  prefs=d.preferenze.map(p=>({...p,id:idOf('R:'+p.uid)}));
+  padiglioni=d.padiglioni.map((p,i)=>({id:i+1,nome:p.nome,tipi:p.tipi}));
+  d.stanze.forEach(s=>{if(s.pad&&!padiglioni.some(p=>p.nome===s.pad))padiglioni.push({id:padiglioni.length+1,nome:s.pad,tipi:[]});});
+  padid=padiglioni.length;
+  stanze=d.stanze.filter(s=>s.pad).map(s=>({id:s.id,pad:padiglioni.find(p=>p.nome===s.pad).id,posti:s.posti,stato:s.stato||''}));
+  loaded=true;loadError='';lastSync=new Date();
+}
+const struttura=()=>({padiglioni:padiglioni.map(p=>({nome:p.nome,tipi:p.tipi})),stanze:stanze.map(s=>({id:s.id,pad:padiglioni.find(p=>p.id===s.pad).nome,posti:s.posti,stato:s.stato||''}))});
+/* Chiamata allo script: la modifica è già visibile, poi arrivano i dati aggiornati dal foglio. */
+/* ---------- collegamento al servizio dati (Apps Script) ---------- */
+const API_URL='https://script.google.com/macros/s/AKfycbx6vMSd84mS0E5ZxvEfgvJ1Uaxycf1swksgZEZqnHQ-ZFZXRgrVqujTwWf3OFY9a7rM/exec';
+const KEY_STORE='wintercamp.stanze.chiave';
+let KEY=localStorage.getItem(KEY_STORE)||'',keyError='';
+function keyFromHash(){const m=location.hash.match(/k=([^&]+)/);if(!m)return false;KEY=decodeURIComponent(m[1]);keyError='';localStorage.setItem(KEY_STORE,KEY);history.replaceState(null,'',location.pathname+location.search);return true;}
+keyFromHash();
+window.addEventListener('hashchange',()=>{if(keyFromHash()){loaded=false;render();refresh(true);}});
+function api(payload){
+  const opt=payload?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),redirect:'follow'}:{redirect:'follow'};
+  return fetch(payload?API_URL:API_URL+'?api=data&k='+encodeURIComponent(KEY),opt).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'Errore');return j.data;});
+}
+function badKey(err){if(String((err&&err.message)||err).indexOf('CHIAVE_NON_VALIDA')<0)return false;
+  KEY='';localStorage.removeItem(KEY_STORE);loaded=false;keyError='Codice non valido o non più attivo.';render();return true;}
+const ACT={assign:a=>({list:a}),deletePref:a=>({uid:a}),saveStruttura:a=>({struttura:a})};
+/* La modifica è già visibile; poi arrivano dal foglio i dati aggiornati. */
+function server(fn,arg,okMsg){
+  pending++;status();
+  api({action:fn,k:KEY,...ACT[fn](arg)})
+    .then(d=>{pending--;if(!pending){applyData(d);render();}status();if(okMsg)toast(okMsg);})
+    .catch(err=>{pending--;if(badKey(err))return;toast('Non salvato: '+((err&&err.message)||err));refresh(true);});
+}
+function refresh(force){
+  if(!KEY)return;
+  if(!force&&(pending||editPad!==null||document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName||'')))return;
+  api().then(d=>{if(pending&&!force)return;applyData(d);render();status();})
+    .catch(err=>{if(badKey(err))return;loadError=(err&&err.message)||String(err);if(!loaded)render();status();});
+}
+function status(){
+  const e=$('#sync');if(!e)return;
+  e.innerHTML=pending?'<span class="dot" style="background:var(--amber)"></span>Salvataggio…':loadError&&!loaded?'<span class="dot" style="background:var(--red)"></span>Foglio non raggiungibile':
+    lastSync?`<span class="dot" style="background:var(--green)"></span>Aggiornato alle ${lastSync.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`:'Carico i dati…';
+}
+/* ---------- controllo nomi ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
+const full=p=>p.nome+' '+p.cognome;
+function match(raw){
+  const q=norm(raw);
+  const keys=iscritti.map(p=>({p,a:norm(p.nome+' '+p.cognome),b:norm(p.cognome+' '+p.nome)}));
+  const ex=keys.filter(k=>k.a===q||k.b===q);
+  if(ex.length===1){const p=ex[0].p;return raw.trim().toLowerCase()===full(p).toLowerCase()?{st:'ok',p,raw}:{st:'fix',p,raw,nota:`Scritto “${raw}”, corretto automaticamente`};}
+  if(!q.includes(' ')){const c=iscritti.filter(p=>norm(p.nome)===q);
+    if(c.length===1)return{st:'ask',p:c[0],raw,nota:`Scritto solo “${raw}”: probabilmente ${full(c[0])}`};
+    if(c.length>1)return{st:'ask',p:null,raw,nota:`“${raw}” è ambiguo: ${c.map(full).join(' o ')}`};}
+  const sc=keys.map(k=>({p:k.p,d:Math.min(lev(q,k.a),lev(q,k.b))})).sort((x,y)=>x.d-y.d);
+  if(sc[0].d<=2&&(!sc[1]||sc[1].d>sc[0].d)){
+    if(sc[0].d===1)return{st:'fix',p:sc[0].p,raw,nota:`Scritto “${raw}”, corretto automaticamente`};
+    return{st:'ask',p:sc[0].p,raw,nota:`Scritto “${raw}”: forse ${full(sc[0].p)}`};}
+  return{st:'warn',raw,nota:`“${raw}” non risulta tra gli iscritti`};
+}
+const nameHtml=m=>`${esc(m.p?full(m.p):m.raw)}${m.st!=='ok'?' '+ic(m.st,m.nota):''}`;
+
+/* ---------- logica ---------- */
+const resolved=()=>prefs.map(pr=>({pr,s:match(pr.nome+' '+pr.cognome),mates:pr.compagni.map(match)}));
+function reciproca(R,x,m){
+  if(!m.p||!x.s.p)return 'na';
+  const theirs=R.filter(y=>y.s.p&&y.s.p.id===m.p.id);
+  if(!theirs.length)return 'wait';
+  return theirs.some(y=>y.mates.some(z=>z.p&&z.p.id===x.s.p.id))?'ok':'no';
+}
+const occ=sid=>iscritti.filter(p=>p.stanza===sid);
+const stato=s=>{const n=occ(s.id).length;if(s.posti&&n>s.posti)return 'over';if(s.stato)return 'chiusa';if(!s.posti)return n?'part':'free';return n===0?'free':n<s.posti?'part':n===s.posti?'full':'over';};
+function ammesse(p){
+  return stanze.filter(s=>(!s.stato||p.stanza===s.id)&&padiglioni.find(x=>x.id===s.pad).tipi.includes(p.sesso)&&occ(s.id).every(o=>o.id===p.id||o.sesso===p.sesso));
+}
+const padOf=s=>padiglioni.find(x=>x.id===s.pad);
+function opt(s,inc,sel){const n=occ(s.id).length,d=n+inc;if(s.stato&&!sel)return '';if(!s.posti)return `<option value="${s.id}"${sel?' selected':''}>Stanza ${s.id}${sel?'':` · ${n}/?`}</option>`;
+  if(sel)return `<option value="${s.id}" selected>Stanza ${s.id}</option>`; // da chiuso mostra solo il numero
+  return `<option value="${s.id}">Stanza ${s.id} · ${n}/${s.posti}${d>s.posti?` · over +${d-s.posti}`:d===s.posti&&inc?' · si riempie':''}</option>`;}
+function roomOpts(list,inc,selId){ // raggruppate per padiglione
+  return padiglioni.map(p=>{const rs=list.filter(s=>s.pad===p.id);if(!rs.length)return '';
+    return `<optgroup label="${esc(p.nome)}">${rs.map(s=>opt(s,s.id===selId?0:inc,s.id===selId)).join('')}</optgroup>`;}).join('');
+}
+function roomTxt(p){
+  if(!p||!p.stanza)return '<span class="muted">—</span>';
+  const s=roomById(p.stanza);
+  return stato(s)==='over'?`<span style="color:var(--red);font-weight:500">${ic('warn','Stanza in over')} ${esc(p.stanza)}</span>`:`${ic('bed','',`s`)} ${esc(p.stanza)}`;
+}
+const $=s=>document.querySelector(s);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
+const catLabel=c=>({M:'Maschio',F:'Femmina',Famiglia:'Famiglia'}[c]||c);
+
+/* ---------- vista: preferenze ---------- */
+let view='iscritti',pf='tutte';const open=new Set();
+function vPref(){
+  const R=resolved();
+  const invii={};R.forEach(x=>{if(x.s.p)invii[x.s.p.id]=(invii[x.s.p.id]||0)+1;});
+  const rows=R.map(x=>{
+    const rec=x.mates.map(m=>reciproca(R,x,m));
+    const dub=[x.s,...x.mates].filter(m=>m.st==='ask'||m.st==='warn').length;
+    const membri=[x.s,...x.mates].filter(m=>m.p).map(m=>m.p);
+    return{...x,rec,dub,membri,tutteOk:rec.every(r=>r==='ok'),libere:membri.filter(p=>!p.stanza).length,doppio:x.s.p&&invii[x.s.p.id]>1};
+  });
+  const shown=rows.filter(x=>pf==='tutte'||(pf==='da'&&x.libere)||(pf==='rec'&&x.tutteOk)||(pf==='dub'&&x.dub)||(pf==='dop'&&x.doppio));
+  const dubT=rows.reduce((a,x)=>a+x.dub,0),daA=rows.filter(x=>x.libere).length;
+  return `
+  <div class="head"><div><h1>Preferenze</h1>
+    <div class="stats"><span><b>${prefs.length}</b>ricevute</span><span><b>${daA}</b>da assegnare</span><span><b class="${dubT?'a':''}">${dubT}</b>nomi da controllare</span></div></div></div>
+  <div>
+    <div class="tabs">${[['tutte','Tutte'],['da','Da assegnare'],['rec','Reciproche'],['dub','Nomi da controllare'],['dop','Inviate 2 volte']].map(([k,l])=>`<button data-pf="${k}" class="${pf===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="legend" style="padding:12px 0 4px">
+      <span>${ic('ok')} ricambia</span><span>${ic('no')} non ricambia</span><span>${ic('wait')} non ha inviato</span>
+      <span>${ic('fix')} corretto</span><span>${ic('ask')} da verificare</span><span>${ic('warn')} non iscritto</span></div>
+    ${shown.map(prRow).join('')||'<p class="muted">Nessuna preferenza con questo filtro.</p>'}
+  </div>`;
+}
+const recTitle={ok:'Ha indicato anche il mittente',no:'Non ha indicato il mittente',wait:'Non ha ancora inviato una preferenza'};
+function prRow(x){
+  const o=open.has(x.pr.id),cat=x.s.p?x.s.p.sesso:x.pr.sesso;
+  const mates=x.mates.map((m,j)=>`<span>${nameHtml(m)}${x.rec[j]==='na'?'':' '+ic(x.rec[j],recTitle[x.rec[j]])}</span>`).join('');
+  const done=x.membri.length&&!x.libere;
+  let body='';
+  if(o){
+    const all=[{m:x.s,r:null,ruolo:'mittente'},...x.mates.map((m,j)=>({m,r:x.rec[j],ruolo:''}))];
+    const ref=x.membri.find(p=>!p.stanza)||x.membri[0];
+    body=`<div class="pbody">
+      <table><thead><tr><th style="width:28px"></th><th>Persona</th><th>Ricambia</th><th>Nome</th><th>Stanza</th></tr></thead><tbody>
+      ${all.map(({m,r,ruolo})=>`<tr>
+        <td>${m.p?`<input type="checkbox" class="selm" data-id="${m.p.id}" ${m.p.stanza?'':'checked'}>`:''}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:8px">${m.p?dot(m.p.sesso,catLabel(m.p.sesso)):''}<b style="font-weight:500">${esc(m.p?full(m.p):m.raw)}</b>${ruolo?`<span class="muted small">${ruolo}</span>`:''}</span></td>
+        <td>${!r||r==='na'?'<span class="muted">—</span>':r==='ok'?ic('ok')+' Sì':r==='no'?`${ic('no')} <span style="color:var(--red)">Non ha indicato ${esc(x.s.p?x.s.p.nome:x.pr.nome)}</span>`:`${ic('wait')} <span class="muted">Non ha inviato</span>`}</td>
+        <td class="small">${m.st==='ok'?'<span class="muted">Ok</span>':ic(m.st)+' '+esc(m.nota)}</td>
+        <td>${m.p?roomTxt(m.p):'<span class="muted">—</span>'}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="row" style="margin-top:14px;align-items:center">
+        <select class="sel selroom" style="background:#fff"><option value="">Scegli stanza</option>${ref?roomOpts(ammesse(ref),1+x.pr.compagni.length):''}</select>
+        <button class="btn" data-assign="${x.pr.id}">Assegna selezionati</button>
+        <button class="btn ghost" data-unassign="${x.pr.id}" style="background:#fff">Togli stanza</button>
+        <span style="flex:1"></span>
+        <button class="lnk red" data-del="${x.pr.id}">${ic('trash')} Elimina preferenza</button>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Gruppo di ${1+x.pr.compagni.length}. Il menu mostra solo le stanze ammesse per ${(CAT[cat]||'').toLowerCase()}, con l'occupazione attuale e l'eventuale over se ci entra tutto il gruppo.</p>
+    </div>`;
+  }
+  return `<div class="pr">
+    <div class="phead" data-open="${x.pr.id}">
+      <div><div class="pname">${dot(cat,catLabel(cat))}${nameHtml(x.s)}${x.doppio?'<span class="badge">2 invii</span>':''}</div>
+        <div class="small muted" style="padding-left:16px">${esc(x.pr.ts)}</div></div>
+      <div class="pmates">${mates}</div>
+      <div title="${done?'Tutti assegnati':''}" style="color:${done?'var(--green)':'var(--faint)'}">${done?ic('bed','Tutti assegnati','i'):''}</div>
+      <div style="color:var(--muted);transform:rotate(${o?180:0}deg)">${ic('chev')}</div>
+    </div>${body}</div>`;
+}
+
+/* ---------- vista: stanze ---------- */
+let editPad=null;
+function toRanges(nums){nums=[...nums].sort((x,y)=>x-y);const out=[];
+  for(let i=0;i<nums.length;i++){let j=i;while(j+1<nums.length&&nums[j+1]===nums[j]+1)j++;out.push(j>i?`${nums[i]}–${nums[j]}`:`${nums[i]}`);i=j;}return out.join(', ');}
+function parseRanges(t){const out=new Set();
+  for(const part of t.replace(/–/g,'-').split(/[,;\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m)return null;
+    const x=+m[1],y=m[2]?+m[2]:x;if(y<x||y-x>200)return null;for(let n=x;n<=y;n++)out.add(n);}return out;}
+function vStanze(){
+  const tot=stanze.reduce((a,s)=>a+s.posti,0),o=iscritti.filter(p=>p.stanza).length,over=stanze.filter(s=>stato(s)==='over').length;
+  return `
+  <div class="head"><div><h1>Stanze</h1>
+    <div class="stats"><span><b>${stanze.length}</b>stanze</span><span><b>${o}/${tot}</b>posti occupati</span><span><b class="${over?'r':''}">${over}</b>in over</span><span><b>${stanze.filter(s=>s.stato).length}</b>chiuse</span></div></div>
+    <button class="btn" id="np-add">${ic('plus')} Padiglione</button></div>
+  <div class="legend"><span>${dot('M')} maschi</span><span>${dot('F')} femmine</span><span>${dot('Famiglia')} famiglie</span><span><span class="bed"></span> posto libero</span><span><span class="bed x"></span> oltre i posti</span><span>${ic('lock')} completa</span><span>${ic('ban')} non agibile</span></div>
+  ${padiglioni.map(pad=>{
+    const rs=stanze.filter(s=>s.pad===pad.id),t=rs.reduce((a,s)=>a+s.posti,0),oc=rs.reduce((a,s)=>a+occ(s.id).length,0);
+    const editing=editPad===pad.id;
+    return `<section class="pav">
+      <div class="pavh"><h2>${esc(pad.nome)}</h2>
+        <div class="chips">${Object.keys(CAT).map(t=>`<button class="chip${pad.tipi.includes(t)?' on':''}" data-pad="${pad.id}" data-t="${t}">${dot(t)}${CAT[t]}</button>`).join('')}</div>
+        <span class="sum tab">${esc(toRanges(rs.map(s=>+s.id))||'—')} · ${oc}/${t} posti${rs.some(s=>s.stato)?` · ${rs.filter(s=>s.stato).length} chiuse`:''}</span>
+        ${editing?'':`<button class="lnk" data-edit="${pad.id}">${ic('fix')} Modifica</button>`}</div>
+      ${editing?`<div class="edit"><div class="row">
+          <div class="fld"><label>Nome</label><input class="in" id="ep-nome" value="${esc(pad.nome)}" style="width:250px"></div>
+          <div class="fld"><label>Stanze</label><input class="in" id="ep-stanze" value="${esc(toRanges(rs.map(s=>+s.id)))}" placeholder="es. 1-15 oppure 1-10, 12" style="width:220px"></div>
+          <div class="fld"><label>Posti per tutte</label><div style="display:flex;gap:6px"><input class="in" id="ep-posti" type="number" min="1" placeholder="—" style="width:70px"><button class="btn ghost" data-fillall="1" style="background:#fff">Applica</button></div></div>
+          <button class="btn" data-save="${pad.id}">Salva</button><button class="btn ghost" data-cancel="1" style="background:#fff">Annulla</button>
+          <span style="flex:1"></span><button class="lnk red" data-delpad="${pad.id}" style="height:34px">${ic('trash')} Elimina padiglione</button>
+        </div>
+        <div class="sub">Posti e stato di ogni stanza</div>
+        <div class="eposti">${rs.map(r=>`<label>${esc(r.id)}<input type="number" min="1" value="${r.posti||''}" data-ep="${r.id}" aria-label="Posti stanza ${esc(r.id)}"><select data-es="${r.id}" aria-label="Stato stanza ${esc(r.id)}">${['','Completa','Non agibile'].map(v=>`<option value="${v}"${(r.stato||'')===v?' selected':''}>${v||'Aperta'}</option>`).join('')}</select></label>`).join('')}</div>
+        <p class="small muted" style="margin:10px 0 0">Le stanze nuove aggiunte nel campo Stanze prendono i “posti per tutte” (se vuoto, 4): le modifichi dopo aver salvato.</p>
+      </div>`:''}
+      <div class="rooms">${rs.map(s=>{
+        const p=occ(s.id),st=stato(s);
+        const beds=Array.from({length:Math.max(s.posti,p.length)},(_,i)=>i<p.length?(!s.posti||i<s.posti?`<span class="bed d-${p[i].sesso}"></span>`:'<span class="bed x"></span>'):`<span class="bed${s.stato?' off':''}"></span>`).join('');
+        const chiusa=s.stato?`<span class="closed">${ic(s.stato==='Non agibile'?'ban':'lock')} ${esc(s.stato)}</span>`:'';
+        return `<div class="room${st==='over'?' over':''}${s.stato?' shut':''}">
+          <div class="rt"><span class="rn">${esc(s.id)}</span><span class="rc">${st==='over'?ic('warn','Over'):''}${p.length}/${s.posti}</span></div>${chiusa}
+          <div class="beds">${beds}</div>
+          ${p.length?`<ul>${p.map(x=>`<li>${esc(full(x))}</li>`).join('')}</ul>`:''}
+          <div class="posti"><span>${s.posti?s.posti+' posti':'posti da impostare'}</span><button class="lockb" data-lock="${esc(s.id)}" title="${s.stato?'Riapri la stanza':'Segna come completa: non si assegna più nessuno'}">${ic(s.stato?'unlock':'lock')}${s.stato?'Riapri':'Chiudi'}</button></div>
+        </div>`;}).join('')||'<p class="muted">Nessuna stanza. Usa “Modifica” per aggiungerle.</p>'}</div>
+    </section>`;}).join('')}`;
+}
+function savePad(id){
+  const pad=padiglioni.find(p=>p.id===id);
+  const nome=$('#ep-nome').value.trim();if(!nome)return toast('Inserisci il nome del padiglione');
+  const nums=parseRanges($('#ep-stanze').value);if(!nums)return toast('Stanze non valide: usa numeri e intervalli, es. 1-15, 18');
+  const clash=[...nums].filter(n=>{const r=roomById(n);return r&&r.pad!==id;});
+  if(clash.length)return toast(`Stanze già in un altro padiglione: ${toRanges(clash)}`);
+  const removed=stanze.filter(s=>s.pad===id&&!nums.has(+s.id)),occupate=removed.filter(s=>occ(s.id).length);
+  if(occupate.length&&!confirm(`Le stanze ${occupate.map(s=>s.id).join(', ')} hanno persone assegnate: verranno tolte dalla stanza. Continuare?`))return;
+  const svuota=[];removed.forEach(s=>{occ(s.id).forEach(p=>{p.stanza=null;svuota.push(p);});stanze.splice(stanze.indexOf(s),1);});
+  const posti=+$('#ep-posti').value;
+  document.querySelectorAll('[data-ep]').forEach(i=>{const r=roomById(i.dataset.ep);const v=parseInt(i.value,10);if(r&&r.pad===id)r.posti=v>0?v:0;}); // posti stanza per stanza
+  document.querySelectorAll('[data-es]').forEach(i=>{const r=roomById(i.dataset.es);if(r&&r.pad===id)r.stato=i.value;});
+  nums.forEach(n=>{if(!roomById(n))stanze.push({id:String(n),pad:id,posti:posti||4,stato:''});});
+  if(padiglioni.some(p=>p.id!==id&&p.nome===nome))return toast('Esiste già un padiglione con questo nome');
+  stanze.sort((x,y)=>+x.id-+y.id);pad.nome=nome;pad.nuovo=false;editPad=null;render();
+  if(svuota.length)server('assign',svuota.map(p=>({nome:p.nome,cognome:p.cognome,stanza:''})));
+  server('saveStruttura',struttura(),'Padiglione salvato');
+}
+
+/* ---------- vista: iscritti ---------- */
+const COLS=[['eta','Età'],['chiesa','Chiesa'],['citta','Città'],['stanza','Stanza'],['pad','Padiglione']];
+const cols=new Set(COLS.map(c=>c[0]));let fq='',fs='',fc='',fci='',fst='',sk=null,sd=1;
+const CMP={nome:(a,b)=>a.nome.localeCompare(b.nome,'it')||a.cognome.localeCompare(b.cognome,'it'),
+  cognome:(a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it'),eta:(a,b)=>a.eta-b.eta};
+function sortTh(k,l,cls=''){const on=sk===k;
+  return `<th class="${cls}"><button class="sortb${on?' on':''}" data-sort="${k}">${l}${on?ic(sd===1?'up':'down',sd===1?'crescente':'decrescente'):''}</button></th>`;}
+function vIscritti(){
+  const chiese=[...new Set(iscritti.map(p=>p.chiesa))].sort(),citta=[...new Set(iscritti.map(p=>p.citta))].sort();
+  const L=iscritti.filter(p=>(!fq||norm(full(p)).includes(norm(fq)))&&(!fs||p.sesso===fs)&&(!fc||p.chiesa===fc)&&(!fci||p.citta===fci)&&(!fst||(fst==='con'?p.stanza:!p.stanza)));
+  if(sk)L.sort((a,b)=>CMP[sk](a,b)*sd);
+  const h=k=>cols.has(k)?'':'colhide';
+  const sel=(id,cur,first,opts)=>`<select class="sel" id="${id}"><option value="">${first}</option>${opts.map(([v,l])=>`<option value="${esc(v)}"${cur===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const ass=iscritti.filter(p=>p.stanza).length;
+  const cnt={};iscritti.forEach(p=>cnt[p.key]=(cnt[p.key]||0)+1);const dup=iscritti.filter(p=>cnt[p.key]>1);
+  const noSex=iscritti.filter(p=>!p.sesso);
+  return `
+  <div class="head"><div><h1>Iscritti</h1>
+    <div class="stats"><span><b>${iscritti.length}</b>iscritti</span><span><b>${ass}</b>con stanza</span><span><b>${iscritti.length-ass}</b>senza stanza</span>
+      ${dup.length?`<span title="${esc([...new Set(dup.map(full))].join(', '))}" style="color:var(--amber)">${ic('ask')} ${dup.length} con nome ripetuto</span>`:''}${noSex.length?`<span title="${esc(noSex.map(full).join(', '))}" style="color:var(--amber)">${ic('ask')} ${noSex.length} senza sesso valido</span>`:''}<span>${['M','F','Famiglia'].map(c=>`<span class="cat" style="margin-right:12px">${dot(c)}${iscritti.filter(p=>p.sesso===c).length}</span>`).join('')}</span></div></div></div>
+  <div class="row">
+    <div class="fld"><label for="fq">Cerca</label><input class="in" id="fq" placeholder="Nome o cognome" value="${esc(fq)}" style="width:200px"></div>
+    <div class="fld"><label for="fs">Sesso</label>${sel('fs',fs,'Tutti',Object.keys(CAT).map(t=>[t,CAT[t]]))}</div>
+    <div class="fld"><label for="fc">Chiesa</label>${sel('fc',fc,'Tutte',chiese.map(c=>[c,c]))}</div>
+    <div class="fld"><label for="fci">Città</label>${sel('fci',fci,'Tutte',citta.map(c=>[c,c]))}</div>
+    <div class="fld"><label for="fst">Stanza</label>${sel('fst',fst,'Tutti',[['senza','Senza stanza'],['con','Con stanza']])}</div>
+    <div class="fld" style="margin-left:auto"><label>Colonne</label><div class="chips">${COLS.map(([k,l])=>`<button class="chip${cols.has(k)?' on':''}" data-col="${k}">${l}</button>`).join('')}</div></div>
+  </div>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th style="width:18px"></th>${sortTh('nome','Nome')}${sortTh('cognome','Cognome')}${sortTh('eta','Età',h('eta'))}<th class="${h('chiesa')}">Chiesa</th><th class="${h('citta')}">Città</th><th class="${h('stanza')}">Stanza</th><th class="${h('pad')}">Padiglione</th></tr></thead>
+    <tbody>${L.map(p=>{const s=p.stanza&&roomById(p.stanza);const over=s&&stato(s)==='over';
+      return `<tr><td>${dot(p.sesso,catLabel(p.sesso))}</td><td style="font-weight:500">${esc(p.nome)}</td><td>${esc(p.cognome)}</td>
+      <td class="tab ${h('eta')}">${p.eta}</td><td class="${h('chiesa')}">${esc(p.chiesa)}</td><td class="${h('citta')}">${esc(p.citta)}</td>
+      <td class="${h('stanza')}" style="white-space:nowrap"><select class="rsel${p.stanza?'':' empty'}" data-ass="${p.id}" style="${over?'color:var(--red);font-weight:500':''}"><option value="">—</option>${roomOpts(ammesse(p),1,p.stanza)}</select>${over?ic('warn','Stanza in over'):''}</td>
+      <td class="${h('pad')}">${s?esc(padOf(s).nome):'<span class="muted">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>
+  ${L.length?'':'<p class="muted">Nessun iscritto con questi filtri.</p>'}
+  <p class="small muted" style="margin:0">${L.length} di ${iscritti.length} · ${dot('M')} maschio &nbsp; ${dot('F')} femmina &nbsp; ${dot('Famiglia')} famiglia</p>`;
+}
+
+/* ---------- render & eventi ---------- */
+function render(){
+  if(!KEY){$('#main').innerHTML=`<div class="head"><div><h1>Accesso</h1><div class="stats">Apri il pannello dal link che ti è stato inviato, oppure scrivi qui il codice di accesso.</div></div></div>
+    <form id="login" class="row" style="align-items:flex-end"><div class="fld"><label for="code">Codice di accesso</label><input class="in" id="code" autocomplete="off" style="width:280px"></div><button class="btn">Entra</button></form>
+    ${keyError?`<p style="color:var(--red);margin:0">${esc(keyError)}</p>`:''}`;
+    $('#login').onsubmit=e=>{e.preventDefault();const v=$('#code').value.trim();if(!v)return;KEY=v;localStorage.setItem(KEY_STORE,KEY);keyError='';render();refresh(true);};status();return;}
+  if(!loaded){$('#main').innerHTML=loadError?`<div class="head"><div><h1>Dati non raggiungibili</h1><div class="stats">${esc(loadError)}</div></div></div><p class="muted">Controlla la connessione e ricarica la pagina. Se il problema resta, avvisa Gian.</p>`:'<p class="muted" style="margin-top:40px">Carico i dati dal foglio…</p>';return;}
+  $('#main').innerHTML=view==='pref'?vPref():view==='stanze'?vStanze():vIscritti();
+  $('#n-pref').textContent=prefs.length;$('#n-stanze').textContent=stanze.length;$('#n-iscr').textContent=iscritti.length;
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+}
+document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(a){view=a.dataset.v;render();}});
+$('#main').addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;
+  if(d.pf){pf=d.pf;return render();}
+  if(d.open){const i=+d.open;open.has(i)?open.delete(i):open.add(i);return render();}
+  if(d.del){if(confirm('Eliminare questa preferenza? Nel foglio resterà segnata come «Eliminata».')){const i=prefs.findIndex(p=>p.id===+d.del);const uid=prefs[i].uid;prefs.splice(i,1);render();server('deletePref',uid,'Preferenza eliminata');}return;}
+  if(d.assign||d.unassign){
+    const box=t.closest('.pbody'),ids=[...box.querySelectorAll('.selm:checked')].map(c=>+c.dataset.id);
+    if(!ids.length)return toast('Seleziona almeno una persona');
+    const ps=ids.map(id=>iscritti.find(p=>p.id===id));
+    if(d.unassign){ps.forEach(p=>p.stanza=null);render();return server('assign',ps.map(p=>({nome:p.nome,cognome:p.cognome,stanza:''})),'Stanza rimossa');}
+    const sid=box.querySelector('.selroom').value;if(!sid)return toast('Scegli una stanza');
+    const bad=ps.filter(p=>!ammesse(p).some(s=>s.id===sid));
+    if(bad.length)return toast(`${bad.map(full).join(', ')}: stanza non ammessa`);
+    ps.forEach(p=>p.stanza=sid);const s=roomById(sid);render();
+    return server('assign',ps.map(p=>({nome:p.nome,cognome:p.cognome,stanza:sid})),stato(s)==='over'?`Stanza ${sid} in over: ${occ(sid).length}/${s.posti}`:`Assegnati alla stanza ${sid}`);
+  }
+  if(d.sort){if(sk!==d.sort){sk=d.sort;sd=1;}else if(sd===1)sd=-1;else sk=null;return render();} // 1° clic ↑, 2° ↓, 3° reset
+  if(d.pad){const p=padiglioni.find(x=>x.id===+d.pad);p.tipi=p.tipi.includes(d.t)?p.tipi.filter(x=>x!==d.t):[...p.tipi,d.t];render();if(!p.nuovo)server('saveStruttura',struttura());return;}
+  if(d.col){cols.has(d.col)?cols.delete(d.col):cols.add(d.col);return render();}
+  if(d.lock){const r=roomById(d.lock);r.stato=r.stato?'':'Completa';render();return server('saveStruttura',struttura(),r.stato?`Stanza ${r.id} segnata come completa`:`Stanza ${r.id} riaperta`);}
+  if(d.edit){editPad=+d.edit;return render();}
+  if(d.cancel){const p=padiglioni.find(x=>x.id===editPad);if(p&&p.nuovo)padiglioni.splice(padiglioni.indexOf(p),1);editPad=null;return render();}
+  if(d.save)return savePad(+d.save);
+  if(d.fillall){const v=+$('#ep-posti').value;if(!v)return toast('Scrivi prima il numero di posti');document.querySelectorAll('[data-ep]').forEach(i=>i.value=v);return;}
+  if(d.delpad){const id=+d.delpad,rs=stanze.filter(s=>s.pad===id);
+    if(!confirm(`Eliminare il padiglione e le sue ${rs.length} stanze? Chi è assegnato resterà senza stanza.`))return;
+    const svuota=[];rs.forEach(s=>{occ(s.id).forEach(p=>{p.stanza=null;svuota.push(p);});stanze.splice(stanze.indexOf(s),1);});
+    const nuovo=padiglioni.find(p=>p.id===id).nuovo;padiglioni.splice(padiglioni.findIndex(p=>p.id===id),1);editPad=null;render();
+    if(svuota.length)server('assign',svuota.map(p=>({nome:p.nome,cognome:p.cognome,stanza:''})));if(!nuovo)server('saveStruttura',struttura(),'Padiglione eliminato');return;}
+  if(t.id==='np-add'){if(editPad!==null)return toast('Salva o annulla prima il padiglione aperto');const p={id:++padid,nome:'Nuovo padiglione',tipi:[],nuovo:true};padiglioni.push(p);editPad=p.id;render();$('#ep-nome').select();}
+});
+$('#main').addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.ass){const p=iscritti.find(x=>x.id===+d.ass);p.stanza=t.value||null;const s=p.stanza&&roomById(p.stanza);t.blur();render();
+    return server('assign',[{nome:p.nome,cognome:p.cognome,stanza:p.stanza||''}],s&&stato(s)==='over'?`Stanza ${s.id} in over: ${occ(s.id).length}/${s.posti}`:p.stanza?`${full(p)} → stanza ${p.stanza}`:'Stanza rimossa');}
+  const setters={fs:v=>fs=v,fc:v=>fc=v,fci:v=>fci=v,fst:v=>fst=v};
+  if(setters[t.id]){setters[t.id](t.value);render();}
+});
+$('#main').addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;render();const i=$('#fq');i.focus();i.setSelectionRange(fq.length,fq.length);}});
+render();refresh(true);
+setInterval(refresh,45000); // rilegge il foglio ogni 45 secondi
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+</script>
+</body>
+</html>
