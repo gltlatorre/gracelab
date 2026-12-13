@@ -87,7 +87,11 @@ let draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'
 const saveDraft = () => { draft = JSON.parse(JSON.stringify(ui.d)); try { localStorage.setItem(DRAFT, JSON.stringify(ui.d)); } catch (e) { /* facoltativo */ } };
 const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch (e) { /* facoltativo */ } draft = null; };
 
+/* Senza chiave la pagina riceve solo i nomi dei responsabili; ognuno apre il proprio Grace Lab con la sua data di nascita.
+   Sul dispositivo di Gianluca (chiave salvata dal sito di gestione) vede e modifica tutto. */
+const ADMIN_KEY = (() => { try { return localStorage.getItem('gracelab.key') || ''; } catch (e) { return ''; } })();
 function api(method, payload) {
+  if (ADMIN_KEY) { payload = method === 'GET' ? { action: 'census' } : payload; payload = { ...payload, key: ADMIN_KEY }; method = 'POST'; }
   const opt = method === 'POST' ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' } : { redirect: 'follow' };
   return fetch(method === 'POST' ? apiBase() : apiBase() + '?api=census', opt).then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error || 'Errore'); return j.data; });
 }
@@ -153,7 +157,7 @@ function viewForm() {
 function viewDone() {
   return `${head('Grazie!')}<section class="sec done"><span class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><b>${esc(ui.done.name)}</b><span class="k">Grace Lab salvato · ${ui.done.n} ${ui.done.n === 1 ? 'membro' : 'membri'}</span><p class="hint" style="margin:0">Se devi correggere qualcosa, riapri questo link e scegli «Aggiorna».</p><button class="ghost" data-home>${ui.admin ? 'Torna alla gestione' : "Torna all'inizio"}</button></section>`;
 }
-function render() { document.getElementById('app').innerHTML = ui.mode === 'loading' ? `${head('Grace Lab', true)}<p class="hint">${esc(ui.loadErr || 'Carico…')}</p>` : ui.mode === 'form' ? viewForm() : ui.mode === 'done' ? viewDone() : viewStart(); }
+function render() { document.getElementById('app').innerHTML = ui.mode === 'loading' ? `${head('Grace Lab', true)}<p class="hint">${esc(ui.loadErr || 'Carico…')}</p>` : ui.mode === 'form' ? viewForm() : ui.mode === 'unlock' ? viewUnlock() : ui.mode === 'done' ? viewDone() : viewStart(); }
 
 function read() {
   const form = document.getElementById('lf'); if (!form) return;
@@ -196,6 +200,30 @@ function existingLab(L) {
 function dupBox(l) {
   return l ? `<div class="dup"><b>Hai già inviato un Grace Lab a nome di ${esc(full(l.leader))}.</b><span>Non serve inviarne un altro: aggiorna quello che c'è. Quello che hai già scritto qui non si perde.</span><button type="button" class="save" data-goedit="${esc(l.id)}">Vai all'aggiornamento</button></div>` : '';
 }
+/* Apre un Grace Lab già inviato: con i dati completi subito, altrimenti chiede la data di nascita del responsabile */
+function startEdit(id, typed) {
+  const l = (LABS || []).find((x) => x.id === id);
+  if (!l) return;
+  if (l.members) { openEdit(l, typed); return; }
+  ui.unlock = { id, name: full(l.leader), typed: typed || null, error: '', busy: false };
+  const b = typed && typed.leader && typed.leader.birth;
+  if (b) { unlockWith(b, true); return; }
+  ui.mode = 'unlock'; render(); window.scrollTo(0, 0);
+}
+function unlockWith(birth, silent) {
+  const u = ui.unlock; u.busy = true; u.error = ''; if (!silent) render();
+  api('POST', { action: 'myLab', id: u.id, birth }).then((data) => {
+    u.busy = false; ui.authBirth = birth; capLabs([data.lab]); openEdit(data.lab, u.typed);
+  }).catch((e) => { u.busy = false; u.error = silent ? '' : (e && e.message) || 'Non riuscito. Riprova.'; ui.mode = 'unlock'; render(); });
+}
+function viewUnlock() {
+  const u = ui.unlock || {};
+  return `${head('Il tuo<br>Grace Lab', true)}
+  <form id="uf" class="sec"><p class="hint">Per aprire il Grace Lab di <b>${esc(u.name || '')}</b> scrivi la data di nascita del responsabile, così i dati dei ragazzi li vede solo lui.</p>
+  <label class="f"><span class="k">Data di nascita</span><input type="date" name="birth" required></label>
+  ${u.error ? `<p class="err" role="alert">${esc(u.error)}</p>` : ''}
+  <button class="save" type="submit"${u.busy ? ' disabled' : ''}>${u.busy ? 'Controllo…' : 'Apri il Grace Lab'}</button></form>`;
+}
 function openForm(d) { if (!d.editId) ui.merged = false; ui.d = d; ui.mode = 'form'; ui.error = ''; render(); window.scrollTo(0, 0); }
 
 document.addEventListener('click', (ev) => {
@@ -205,9 +233,9 @@ document.addEventListener('click', (ev) => {
   if (t.closest('[data-new]')) { clearDraft(); openForm(empty()); return; }
   if (t.closest('[data-resume]')) { const d = Object.assign(empty(), draft); if (!d.members.length) d.members = [{}]; openForm(d); return; }
   const ed = t.closest('[data-editid]');
-  if (ed) { const l = (LABS || []).find((x) => x.id === ed.dataset.editid); if (l) { clearDraft(); openEdit(l); } return; }
+  if (ed) { if ((LABS || []).some((x) => x.id === ed.dataset.editid)) { clearDraft(); startEdit(ed.dataset.editid); } return; }
   const go = t.closest('[data-goedit]');
-  if (go) { read(); const l = (LABS || []).find((x) => x.id === go.dataset.goedit); if (l) { const typed = ui.d; clearDraft(); openEdit(l, typed); } return; }
+  if (go) { read(); if ((LABS || []).some((x) => x.id === go.dataset.goedit)) { const typed = ui.d; clearDraft(); startEdit(go.dataset.goedit, typed); } return; }
   if (t.closest('[data-addm]')) { read(); ui.d.members.push({}); render(); const ins = document.querySelectorAll('[data-k="firstName"]'); if (ins.length) ins[ins.length - 1].focus(); return; }
   const rm = t.closest('[data-rm]');
   if (rm) { read(); const i = +rm.dataset.rm; const m = ui.d.members[i]; if ((m.firstName || m.lastName) && !confirm(`Togliere ${full(m)} dalla lista?`)) return; ui.d.members.splice(i, 1); if (!ui.d.members.length) ui.d.members.push({}); saveDraft(); render(); }
@@ -218,6 +246,7 @@ document.addEventListener('change', (ev) => { if (ev.target.closest('#lf') && ev
   if (ev.target.closest('#lf')) { read(); if (ev.target.dataset.l === 'firstName' || ev.target.dataset.l === 'lastName') updateDup(); } });
 document.addEventListener('input', (ev) => { if (ev.target.closest('#lf')) read(); if (ev.target.id === 'q') { ui.q = ev.target.value; document.getElementById('res').innerHTML = results(); } });
 document.addEventListener('submit', (ev) => {
+  if (ev.target.id === 'uf') { ev.preventDefault(); const b = new FormData(ev.target).get('birth'); if (b && !ui.unlock.busy) unlockWith(String(b)); return; }
   ev.preventDefault(); read();
   const d = ui.d, L = d.leader;
   const members = d.members.filter((m) => m.firstName || m.lastName);
@@ -232,7 +261,7 @@ document.addEventListener('submit', (ev) => {
     : bad >= 0 ? `Scrivi nome e cognome di ${full(members[bad]) || 'tutti i membri'}.` : nofreq >= 0 ? `Scegli quanto viene ${full(members[nofreq])} (oppure «Neofita»).` : '';
   if (ui.error) { render(); document.querySelector('.err').scrollIntoView({ block: 'center' }); return; }
   const payload = { editId: d.editId, leader: L, day: d.day === 'Altro' ? d.dayOther : d.day, assistant: d.hasAssistant === 'si' ? d.assistant : 'No', place: d.place, senior: d.senior,
-    members: members.map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth, neofita: !!m.neofita, freq: m.neofita ? '' : (FREQS.find((f) => f[0] === m.freq) || [, ''])[1] })) };
+    members: members.map((m) => ({ firstName: m.firstName, lastName: m.lastName, birth: m.birth, neofita: !!m.neofita, freq: m.neofita ? '' : (FREQS.find((f) => f[0] === m.freq) || [, ''])[1] })), authBirth: d.editId ? ui.authBirth || '' : '' };
   const fin = () => { ui.saving = false; ui.done = { name: full(L), n: members.length }; ui.mode = 'done'; clearDraft(); LABS = null; load(); render(); window.scrollTo(0, 0); };
   if (!online) { fin(); return; }
   ui.saving = true; render();
@@ -243,8 +272,8 @@ const capName = (v) => String(v == null ? '' : v).trim().replace(/\s+/g, ' ').sp
 const capPerson = (x) => { if (x) { x.firstName = capName(x.firstName); x.lastName = capName(x.lastName); } return x; };
 const capLabs = (labs) => { (labs || []).forEach((l) => { capPerson(l.leader); (l.members || []).forEach(capPerson); }); return labs; };
 function load() {
-  if (!online) { LABS = DEMO.labs; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } render(); return; }
-  api('GET').then((data) => { LABS = capLabs(data.labs || []); ui.loadErr = ''; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { openEdit(l); return; } ui.loadErr = 'Grace Lab non trovato.'; } if (ui.mode === 'start' || ui.mode === 'loading') render(); })
+  if (!online) { LABS = DEMO.labs; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { startEdit(l.id); return; } ui.loadErr = 'Grace Lab non trovato.'; } render(); return; }
+  api('GET').then((data) => { LABS = capLabs(data.labs || []); ui.loadErr = ''; if (ui.mode === 'loading') { const l = LABS.find((x) => x.id === EDIT_PARAM); if (l) { startEdit(l.id); return; } ui.loadErr = 'Grace Lab non trovato.'; } if (ui.mode === 'start' || ui.mode === 'loading') render(); })
     .catch(() => { ui.loadErr = 'Non riesco a caricare i Grace Lab: puoi comunque fare un nuovo inserimento.'; if (ui.mode === 'start' || ui.mode === 'loading') render(); });
 }
 render(); load();

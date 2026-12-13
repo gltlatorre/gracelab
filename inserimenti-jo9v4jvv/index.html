@@ -144,10 +144,16 @@ const hasServer = !!(window.google && google.script && google.script.run);
 const API_URL = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec';
 const useApi = !hasServer && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || window.FORCE_API;
 const apiBase = () => window.API_OVERRIDE || API_URL;
+/* Chiave d'accesso: arriva una volta nel link (#k=…), resta su questo dispositivo e sparisce dall'indirizzo */
+const KEY_STORE = ROLE === 'admin' ? 'gracelab.key' : 'gracelab.keyIns';
+const API_KEY = (() => {
+  const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
+  try { if (m) { localStorage.setItem(KEY_STORE, m[1]); history.replaceState(null, '', location.pathname + location.search); } return m ? m[1] : (localStorage.getItem(KEY_STORE) || ''); } catch (e) { return m ? m[1] : ''; }
+})();
 async function apiCall(method, payload) {
-  const res = method === 'GET'
-    ? await fetch(`${apiBase()}?api=census&t=${Date.now()}`, { credentials: 'omit' })
-    : await fetch(apiBase(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  if (!API_KEY) throw new Error('questo dispositivo non ha la chiave: apri il sito dal link completo che ti ha dato Gianluca');
+  const body = method === 'GET' ? { action: 'census', key: API_KEY } : { ...payload, key: API_KEY };
+  const res = await fetch(apiBase(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   const out = await res.json();
   if (!out.ok) throw new Error(out.error || 'Errore del server');
   return out.data;
