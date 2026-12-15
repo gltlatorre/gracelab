@@ -148,8 +148,8 @@ const apiBase = () => window.API_OVERRIDE || API_URL;
    manda la proposta all'app (postMessage), che la mette in approvazione per Gian e Alessandra. */
 const APP_OK = (o) => /^https:\/\/(staff-pdgyoung\.vercel\.app|app-staff(-git-[a-z0-9-]+)?-me-a20d\.vercel\.app)$/.test(o) || /^http:\/\/127\.0\.0\.1:\d+$/.test(o);
 const APP_ORIGIN = (() => { if (window.parent === window) return ''; let o = ''; try { o = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) { o = ''; } return APP_OK(o) ? o : ''; })();
-/* SOLO_APP: quando Staff PDG Young 2.5 è pubblicata diventa true, e fuori dall'app non si inserisce più direttamente */
-const SOLO_APP = false;
+/* SOLO_APP: fuori dall'app Staff PDG Young la pagina inserimenti non inserisce più direttamente: si passa dall'approvazione */
+const SOLO_APP = true;
 const VIA_APP = ROLE === 'inserimenti' && (SOLO_APP || !!APP_ORIGIN);
 let PENDING = new Set(), appReply = null;
 window.addEventListener('message', (ev) => {
