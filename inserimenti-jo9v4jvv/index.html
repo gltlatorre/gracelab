@@ -144,6 +144,28 @@ const hasServer = !!(window.google && google.script && google.script.run);
 const API_URL = 'https://script.google.com/macros/s/AKfycbxGLSY85B-N2n8ev78JmZFCUvrv4IYV_tVLToYXd6QN24PleYkMumJbyylqTbtZ7pe1/exec';
 const useApi = !hasServer && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || window.FORCE_API;
 const apiBase = () => window.API_OVERRIDE || API_URL;
+/* Staff PDG Young: la pagina degli inserimenti vive dentro l'app. Lì «Inserisci» non scrive nel censimento:
+   manda la proposta all'app (postMessage), che la mette in approvazione per Gian e Alessandra. */
+const APP_OK = (o) => /^https:\/\/(staff-pdgyoung\.vercel\.app|app-staff(-git-[a-z0-9-]+)?-me-a20d\.vercel\.app)$/.test(o) || /^http:\/\/127\.0\.0\.1:\d+$/.test(o);
+const APP_ORIGIN = (() => { if (window.parent === window) return ''; let o = ''; try { o = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) { o = ''; } return APP_OK(o) ? o : ''; })();
+/* SOLO_APP: quando Staff PDG Young 2.5 è pubblicata diventa true, e fuori dall'app non si inserisce più direttamente */
+const SOLO_APP = false;
+const VIA_APP = ROLE === 'inserimenti' && (SOLO_APP || !!APP_ORIGIN);
+let PENDING = new Set(), appReply = null;
+window.addEventListener('message', (ev) => {
+  if (!APP_ORIGIN || ev.origin !== APP_ORIGIN || ev.source !== window.parent || !ev.data) return;
+  if (ev.data.type === 'gl-pending') { PENDING = new Set((ev.data.ids || []).map(String)); render(); }
+  if (ev.data.type === 'gl-propose-res' && appReply) { const r = appReply; appReply = null; r(ev.data); }
+});
+if (APP_ORIGIN) window.parent.postMessage({ type: 'gl-ready' }, APP_ORIGIN);
+function proposeToApp(member, labName) {
+  return new Promise((ok, ko) => {
+    if (!APP_ORIGIN) { ko(new Error('Apri questa pagina dall’app Staff PDG Young (Per te → Nuovi inserimenti) per mandare in approvazione.')); return; }
+    const t = setTimeout(() => { appReply = null; ko(new Error('L’app non risponde. Riprova.')); }, 15000);
+    appReply = (d) => { clearTimeout(t); d.ok ? ok() : ko(new Error(d.err || 'Invio non riuscito.')); };
+    window.parent.postMessage({ type: 'gl-propose', member, labName }, APP_ORIGIN);
+  });
+}
 /* Chiave d'accesso: arriva una volta nel link (#k=…), resta su questo dispositivo e sparisce dall'indirizzo */
 const KEY_STORE = ROLE === 'admin' ? 'gracelab.key' : 'gracelab.keyIns';
 const API_KEY = (() => {
@@ -321,10 +343,10 @@ function viewQueue() {
   return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span><div class="hrow"><h1>Nuovo<br>membro</h1><button class="plus" data-newperson aria-label="Aggiungi una nuova persona">${ic('plus', 26)}</button></div></header>
   ${DATA.demo ? '<p class="notice">Dati di esempio: niente viene salvato davvero.</p>' : ''}
   <section class="sec"><div class="sec-h"><h2>Da inserire</h2><span class="k">${q.length} ${q.length === 1 ? 'persona' : 'persone'}</span></div>
-  ${q.map((x) => `<div class="qrow"><button type="button" class="qmain" data-queue="${esc(x.id)}"><i class="sx ${x.sex}"></i><span class="qt"><b>${esc(full(x))}</b><span class="k">${esc([x.birth ? `${ageOf({ birth: x.birth })} anni` : '', x.day, x.by ? `da ${x.by}` : '', x.received ? new Date(x.received + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · '))}</span>${x.note ? `<span class="qn">${esc(x.note)}</span>` : ''}</span><span class="qgo">Inserisci ›</span></button><button type="button" class="qx" data-dismiss="${esc(x.id)}" aria-label="Togli ${esc(full(x))} dalla lista">✕</button></div>`).join('') || '<div class="empty">Nessuno in attesa. Le persone segnalate dal team contatti compariranno qui; con il + ne aggiungi una tu.</div>'}</section>`;
+  ${q.map((x) => `<div class="qrow"><button type="button" class="qmain" data-queue="${esc(x.id)}"><i class="sx ${x.sex}"></i><span class="qt"><b>${esc(full(x))}</b><span class="k">${esc([x.birth ? `${ageOf({ birth: x.birth })} anni` : '', x.day, x.by ? `da ${x.by}` : '', x.received ? new Date(x.received + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · '))}</span>${x.note ? `<span class="qn">${esc(x.note)}</span>` : ''}</span><span class="qgo">${PENDING.has(x.id) ? 'In approvazione' : 'Inserisci ›'}</span></button><button type="button" class="qx" data-dismiss="${esc(x.id)}" aria-label="Togli ${esc(full(x))} dalla lista">✕</button></div>`).join('') || '<div class="empty">Nessuno in attesa. Le persone segnalate dal team contatti compariranno qui; con il + ne aggiungi una tu.</div>'}</section>`;
 }
 function viewNew() {
-  if (ui.done) return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span><h1>Fatto</h1></header><section class="sec done"><span class="tick">${ic('check', 40)}</span><b class="mid">${esc(ui.done.name)}</b><span class="k">${ui.done.leader ? `Inserito nel Grace Lab di ${esc(ui.done.leader)}` : 'Aggiunto alla lista Da inserire'}</span><button class="save" data-again>Torna alla lista</button></section>`;
+  if (ui.done) return `<header><span class="brand"><img class="logo" src="https://gltlatorre.github.io/gracelab/assets/pdg-young.png" alt="PDG Young" width="96" height="40"></span><h1>Fatto</h1></header><section class="sec done"><span class="tick">${ic('check', 40)}</span><b class="mid">${esc(ui.done.name)}</b><span class="k">${ui.done.sent ? `Mandato in approvazione per il Grace Lab di ${esc(ui.done.leader)}: entra nel Grace Lab quando Gian o Alessandra approvano` : ui.done.leader ? `Inserito nel Grace Lab di ${esc(ui.done.leader)}` : 'Aggiunto alla lista Da inserire'}</span><button class="save" data-again>Torna alla lista</button></section>`;
   if (!ui.formOpen) return viewQueue();
   const f = ui.form;
   const sugg = suggest(f);
@@ -345,7 +367,7 @@ function viewNew() {
   ${noLabs ? '<div class="empty">Ancora nessun Grace Lab: la persona andrà nella lista Da inserire.</div>' : !f.sex ? '<div class="empty">Scegli il sesso (e se puoi la data di nascita) per vedere i suggerimenti.</div>' : sugg.map((x, i) => `<button type="button" class="sg ${ui.chosen === x.l.id ? 'on' : ''}" data-pick="${esc(x.l.id)}"><b class="rank">${i + 1}</b><span class="t"><b>${esc(full(x.l.leader))}</b><span class="k">${fmt1(x.s.age)} anni · ${x.s.eff == null ? `${x.s.n} membri` : `${fmt1(x.s.eff)} presenti`} · ${x.dayOk ? `<span class="ok">${esc(x.l.day)} ✓</span>` : esc(x.l.day || '')}</span></span>${ui.chosen === x.l.id ? ic('check', 22) : ''}</button>`).join('') || '<div class="empty">Nessun Grace Lab di questo sesso.</div>'}
   ${noLabs ? '' : `<label class="f"><span class="k">${fromQueue ? 'Oppure scegli tu' : 'Grace Lab (facoltativo)'}</span><select name="lab"><option value="">${fromQueue ? 'Scegli il responsabile' : 'Nessuno · va nella lista Da inserire'}</option>${opts}</select></label>`}</section>
   ${ui.error ? `<p class="err" role="alert">${esc(ui.error)}</p>` : ''}
-  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Salvataggio…' : ui.chosen ? 'Inserisci nel Grace Lab' : fromQueue ? 'Scegli un Grace Lab' : 'Aggiungi alla lista Da inserire'}</button>
+  <button class="save" type="submit" ${ui.saving ? 'disabled' : ''}>${ui.saving ? 'Salvataggio…' : ui.chosen ? (VIA_APP ? 'Manda in approvazione' : 'Inserisci nel Grace Lab') : fromQueue ? 'Scegli un Grace Lab' : 'Aggiungi alla lista Da inserire'}</button>
   </form>`;
 }
 /* Nomi con l'iniziale maiuscola (parti tutte minuscole o tutte maiuscole: «mario» → «Mario», «d'angelo» → «D'Angelo») */
@@ -435,6 +457,8 @@ document.addEventListener('submit', (ev) => {
   const lab = DATA.labs.find((l) => l.id === ui.chosen);
   const payload = { ...f, labId: ui.chosen, queueId: ui.queueId || '' };
   const ok = (data) => { if (data) DATA = data; ui.saving = false; ui.queueId = ''; ui.formOpen = false; ui.done = { name, leader: full(lab.leader) }; render(); window.scrollTo(0, 0); };
+  if (VIA_APP) { ui.saving = true; render(); const qid = ui.queueId;
+    proposeToApp(payload, full(lab.leader)).then(() => { if (qid) PENDING.add(qid); ui.saving = false; ui.queueId = ''; ui.formOpen = false; ui.done = { name, leader: full(lab.leader), sent: true }; render(); window.scrollTo(0, 0); }).catch(fail); return; }
   if (useApi && !DATA.demo) { ui.saving = true; render(); apiCall('POST', { action: 'add', member: payload }).then(ok).catch(fail); return; }
   if (DATA.demo || !hasServer) { if (ui.queueId && DATA.queue) DATA.queue = DATA.queue.filter((x) => x.id !== ui.queueId); lab.members.push({ id: 'demo' + Date.now(), firstName: f.firstName, lastName: f.lastName, birth: f.birth, sex: f.sex, neofita: f.neofita, freq: f.freq, fromApp: true }); ok(); return; }
   ui.saving = true; render();
