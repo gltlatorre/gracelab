@@ -295,7 +295,7 @@ function match(raw){
     if(c.length===1)return{st:'ask',p:c[0],raw,nota:`Scritto solo “${raw}”: probabilmente ${full(c[0])}`};
     if(c.length>1)return{st:'ask',p:null,raw,nota:`“${raw}” è ambiguo: ${c.map(full).join(' o ')}`};}
   const sc=keys.map(k=>({p:k.p,d:Math.min(lev(q,k.a),lev(q,k.b))})).sort((x,y)=>x.d-y.d);
-  if(sc[0].d<=2&&(!sc[1]||sc[1].d>sc[0].d)){
+  if(sc[0]&&sc[0].d<=2&&(!sc[1]||sc[1].d>sc[0].d)){
     if(sc[0].d===1)return{st:'fix',p:sc[0].p,raw,nota:`Scritto “${raw}”, corretto automaticamente`};
     return{st:'ask',p:sc[0].p,raw,nota:`Scritto “${raw}”: forse ${full(sc[0].p)}`};}
   return{st:'warn',raw,nota:`“${raw}” non risulta tra gli iscritti`};
