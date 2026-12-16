@@ -173,6 +173,17 @@
   .sx-rs.big{min-width:46px;height:40px;font-size:19px;background:#fff}
   .sx-pv{font-size:13px;white-space:nowrap}
   .sx-num{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 6px;border-radius:8px;background:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+  .sx-sort{display:flex;gap:16px;align-items:center;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .sx-list{display:flex;flex-direction:column;margin-top:-4px}
+  .sx-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line)}
+  .sx-rmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+  .sx-rmain .dot{width:10px;height:10px;flex:none}
+  .sx-rt{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .sx-rt b{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+  .sx-rt small{font-size:13px;color:var(--muted);line-height:1.35}
+  .sx-rmain:hover .sx-rt b{text-decoration:underline}
+  .sx-rpv{font-size:12px;color:var(--muted);text-align:right;max-width:96px;line-height:1.2;flex:none}
+  .sx-rs.row{min-width:44px;height:38px;font-size:17px;flex:none}
   .sx-dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:3px}
   .room .rt{gap:6px}.room .rc{margin-left:auto}
   .sx-sh{display:flex;flex-direction:column;gap:14px}
@@ -544,9 +555,9 @@ function savePad(id){
 }
 
 /* ---------- vista: iscritti ---------- */
-const COLS=[['eta','Età'],['citta','Città'],['chiesa','Chiesa'],['sesso','Sesso'],['pad','Padiglione'],['stanza','Stanza']];
+const COLS=[['eta','Età'],['citta','Città'],['chiesa','Chiesa'],['pad','Padiglione']]; /* info sotto il nome e padiglione accanto alla stanza */
 const COLS_STORE='wintercamp.stanze.colonne';
-let cols=new Set(['eta','citta','pad','stanza']);try{const c=JSON.parse(localStorage.getItem(COLS_STORE)||'null');if(Array.isArray(c))cols=new Set(c);}catch(e){}
+let cols=new Set(['eta','citta','chiesa','pad']);try{const c=JSON.parse(localStorage.getItem(COLS_STORE)||'null');if(Array.isArray(c))cols=new Set(c);}catch(e){}
 let fq='',fs='',fc='',fci='',fst='',sk=null,sd=1,showF=false,showC=false;
 const CMP={nome:(a,b)=>a.nome.localeCompare(b.nome,'it')||a.cognome.localeCompare(b.cognome,'it'),
   cognome:(a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it'),eta:(a,b)=>(+a.eta||0)-(+b.eta||0)};
@@ -559,18 +570,13 @@ function vIscritti(){
   const ass=iscritti.filter(p=>p.stanza).length,nF=[fs,fc,fci,fst].filter(Boolean).length;
   const cnt={};iscritti.forEach(p=>cnt[p.key]=(cnt[p.key]||0)+1);const dup=iscritti.filter(p=>cnt[p.key]>1);
   const noSex=iscritti.filter(p=>!p.sesso);
-  const C=COLS.filter(([k])=>cols.has(k));
-  const cell={eta:p=>`<td class="muted">${esc(p.eta)}</td>`,citta:p=>`<td class="muted">${esc(p.citta)}</td>`,chiesa:p=>`<td class="muted">${esc(p.chiesa)}</td>`,sesso:p=>`<td class="muted">${esc(catLabel(p.sesso))}</td>`,
-    pad:p=>{const s=p.stanza&&roomById(p.stanza);return `<td class="sx-c">${s?`<span class="sx-pv">${esc(padOf(s).nome)}</span>`:'<span class="muted">—</span>'}</td>`;},
-    stanza:p=>`<td class="sx-c">${roomPick(p)}</td>`};
-  const th={eta:()=>`<th>${sortB('eta','Età')}</th>`,pad:()=>'<th class="sx-c">Padiglione</th>',stanza:()=>'<th class="sx-c">Stanza</th>'};
   return `
   <div class="head"><div><h1>Iscritti</h1>
     <div class="stats sx-ist"><span title="Con stanza / iscritti">${ic('bed','Con stanza')}<b>${ass}<span class="muted" style="font-weight:400">/${iscritti.length}</span></b></span>${['M','F','Famiglia'].map(c=>`<span title="${CAT[c]}">${dot(c)}<b>${iscritti.filter(p=>p.sesso===c).length}</b></span>`).join('')}
       ${dup.length?`<span title="Nome ripetuto: ${esc([...new Set(dup.map(full))].join(', '))}" style="color:var(--amber)">${ic('ask')} ${dup.length} ripetuti</span>`:''}${noSex.length?`<span title="Senza sesso valido: ${esc(noSex.map(full).join(', '))}" style="color:var(--amber)">${ic('ask')} ${noSex.length} senza sesso</span>`:''}</div></div></div>
   <div class="sx-bar"><div class="sx-q">${ic('search')}<input id="fq" placeholder="Cerca" value="${esc(fq)}" aria-label="Cerca per nome o cognome" autocomplete="off"></div>
     <button type="button" class="sx-ib${showF?' sel':''}" data-tog="f" title="Filtri" aria-label="Filtri">${ic('filter')}${nF?`<span class="sx-n">${nF}</span>`:''}</button>
-    <button type="button" class="sx-ib${showC?' sel':''}" data-tog="c" title="Colonne" aria-label="Colonne">${ic('cols')}</button>
+    <button type="button" class="sx-ib${showC?' sel':''}" data-tog="c" title="Info da mostrare" aria-label="Info da mostrare">${ic('cols')}</button>
     <button type="button" class="sx-ib k w-only" id="isc-add" title="Aggiungi iscritto" aria-label="Aggiungi iscritto">${ic('plus')}</button></div>
   ${showF?`<div class="row">
     <div class="fld"><label for="fs">Sesso</label>${sel('fs',fs,'Tutti',Object.keys(CAT).map(t=>[t,CAT[t]]))}</div>
@@ -579,9 +585,10 @@ function vIscritti(){
     <div class="fld"><label for="fst">Stanza</label>${sel('fst',fst,'Tutti',[['senza','Senza stanza'],['con','Con stanza']])}</div>
     ${nF?'<button type="button" class="lnk" data-fclear="1" style="height:34px">Azzera filtri</button>':''}</div>`:''}
   ${showC?`<div class="sx-pills">${COLS.map(([k,l])=>`<button type="button" class="sx-pill${cols.has(k)?' on':' off'}" data-col="${k}">${cols.has(k)?ic('check'):''}${l}</button>`).join('')}</div>`:''}
-  <div class="sx-tw"><table class="isc">
-    <thead><tr><th class="sx-nm">${sortB('nome','Nome')}${sortB('cognome','Cognome')}</th>${C.map(([k,l])=>th[k]?th[k]():`<th>${l}</th>`).join('')}</tr></thead>
-    <tbody>${L.map(p=>`<tr><td class="sx-nm" data-scheda="${p.id}" title="Apri la scheda di ${esc(full(p))}"><span class="sx-who">${dot(p.sesso,catLabel(p.sesso))}<span>${esc(full(p))}</span></span></td>${C.map(([k])=>cell[k](p)).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="sx-sort"><span>Ordina</span>${sortB('nome','Nome')}${sortB('cognome','Cognome')}${sortB('eta','Età')}</div>
+  <div class="sx-list">${L.map(p=>{const s=p.stanza&&roomById(p.stanza);
+    const sub=[cols.has('eta')&&p.eta!==''?p.eta+' anni':'',cols.has('citta')?p.citta:'',cols.has('chiesa')?p.chiesa:''].filter(Boolean);
+    return `<div class="sx-row"><button type="button" class="sx-rmain" data-scheda="${p.id}" title="Apri la scheda di ${esc(full(p))}">${dot(p.sesso,catLabel(p.sesso))}<span class="sx-rt"><b>${esc(full(p))}</b>${sub.length?`<small>${esc(sub.join(' · '))}</small>`:''}</span></button>${cols.has('pad')&&s?`<span class="sx-rpv">${esc(padOf(s).nome)}</span>`:''}${roomPick(p,'row')}</div>`;}).join('')}</div>
   ${L.length?'':'<p class="muted" style="margin:0">Nessun iscritto con questi filtri.</p>'}
   ${L.length!==iscritti.length?`<p class="small muted" style="margin:0">${L.length} di ${iscritti.length}</p>`:''}`;
 }
