@@ -559,8 +559,11 @@ function iscrittoModal(p,pre,abbinaA){
       ${abbinaA?`<p class="small muted" style="margin:0">Dopo il salvataggio, «${esc(abbinaA)}» nelle preferenze verrà abbinato a questo iscritto.</p>`:''}
       <p class="small muted" style="margin:0">Si salva nel foglio, nella scheda Iscritti. Se reincolli la lista dal sito della chiesa, ricorda che sostituisce anche le righe aggiunte o corrette qui.</p>
       <p class="err"></p>
-      <div class="acts"><button type="button" class="btn ghost" data-mclose>Annulla</button><button class="btn" type="submit">Salva</button></div>
+      <div class="acts">${p?'<button type="button" class="lnk red" id="isc-del">'+ic('trash')+' Elimina iscritto</button><span style="flex:1"></span>':''}<button type="button" class="btn ghost" data-mclose>Annulla</button><button class="btn" type="submit">Salva</button></div>
     </form>`);
+  if(p)$('#isc-del').onclick=()=>{
+    if(!confirm(`Eliminare ${full(p)} dagli iscritti?${p.stanza?` Perderà la stanza ${p.stanza}.`:''} Nel foglio la riga resta, segnata come «Eliminato».`))return;
+    salvaPassi([{action:'deleteIscritto',orig:{row:p.row,key:p.key}}],`${full(p)} eliminato`);};
   $('#isc-f').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim(),err=$('#mbox .err');
     const x={nome:g('nome'),cognome:g('cognome'),sesso:g('sesso'),eta:g('eta'),chiesa:g('chiesa'),citta:g('citta')};
     if(!x.nome||!x.cognome){err.textContent='Scrivi nome e cognome.';return;}
