@@ -259,6 +259,16 @@
     .toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100% - 32px)}
     #login .fld{flex-basis:100%}
   }
+
+/* dashboard iscritti */
+.sx-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.sx-dt{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.sx-dt span{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sx-dt b{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sx-dt b small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.sx-dt.tot{background:var(--ink);color:#fff}
+.sx-dt.tot span{color:rgba(255,255,255,.7)}
+@media (max-width:760px){.sx-dash{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-dt.tot{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between}.sx-dt:last-child:nth-child(even){grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -563,6 +573,19 @@ let fq='',fs='',fc='',fci='',fst='',sk=null,sd=1,showF=false,showC=false;
 const CMP={nome:(a,b)=>a.nome.localeCompare(b.nome,'it')||a.cognome.localeCompare(b.cognome,'it'),
   cognome:(a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it'),eta:(a,b)=>(+a.eta||0)-(+b.eta||0)};
 function sortB(k,l){const on=sk===k;return `<button class="sortb${on?' on':''}" data-sort="${k}">${l}${on?ic(sd===1?'up':'down',sd===1?'crescente':'decrescente'):''}</button>`;}
+/* Dashboard in cima alla lista iscritti: totale, per sesso, età media, città e chiese diverse */
+function dashIscritti(){
+  const n=c=>iscritti.filter(p=>p.sesso===c).length,fam=n('Famiglia');
+  const eta=iscritti.map(p=>parseFloat(String(p.eta).replace(',','.'))).filter(x=>x>0&&x<120);
+  const media=eta.length?(eta.reduce((a,x)=>a+x,0)/eta.length).toFixed(1).replace('.',',').replace(/,0$/,''):'—';
+  const diversi=k=>new Set(iscritti.map(p=>norm(p[k]||'')).filter(Boolean)).size;
+  const t=(l,v,x='')=>`<div class="sx-dt${x}"><span>${l}</span><b>${v}</b></div>`;
+  return `<div class="sx-dash" aria-label="Dashboard iscritti">
+    ${t('Iscritti',iscritti.length,' tot')}
+    ${t(`${dot('M')} Maschi`,n('M'))}${t(`${dot('F')} Femmine`,n('F'))}${fam?t(`${dot('Famiglia')} Famiglie`,fam):''}
+    ${t('Età media',media+(eta.length?' <small>anni</small>':''))}${t('Città',diversi('citta'))}${t('Chiese',diversi('chiesa'))}
+  </div>`;
+}
 function vIscritti(){
   const chiese=[...new Set(iscritti.map(p=>p.chiesa).filter(Boolean))].sort(),citta=[...new Set(iscritti.map(p=>p.citta).filter(Boolean))].sort();
   const L=iscritti.filter(p=>(!fq||norm(full(p)).includes(norm(fq)))&&(!fs||p.sesso===fs)&&(!fc||p.chiesa===fc)&&(!fci||p.citta===fci)&&(!fst||(fst==='con'?p.stanza:!p.stanza)));
@@ -572,8 +595,9 @@ function vIscritti(){
   const cnt={};iscritti.forEach(p=>cnt[p.key]=(cnt[p.key]||0)+1);const dup=iscritti.filter(p=>cnt[p.key]>1);
   const noSex=iscritti.filter(p=>!p.sesso);
   return `
+  ${dashIscritti()}
   <div class="head"><div><h1>Iscritti</h1>
-    <div class="stats sx-ist"><span title="Con stanza / iscritti">${ic('bed','Con stanza')}<b>${ass}<span class="muted" style="font-weight:400">/${iscritti.length}</span></b></span>${['M','F','Famiglia'].map(c=>`<span title="${CAT[c]}">${dot(c)}<b>${iscritti.filter(p=>p.sesso===c).length}</b></span>`).join('')}
+    <div class="stats sx-ist"><span title="Con stanza / iscritti">${ic('bed','Con stanza')}<b>${ass}<span class="muted" style="font-weight:400">/${iscritti.length}</span></b></span>
       ${dup.length?`<span title="Nome ripetuto: ${esc([...new Set(dup.map(full))].join(', '))}" style="color:var(--amber)">${ic('ask')} ${dup.length} ripetuti</span>`:''}${noSex.length?`<span title="Senza sesso valido: ${esc(noSex.map(full).join(', '))}" style="color:var(--amber)">${ic('ask')} ${noSex.length} senza sesso</span>`:''}</div></div></div>
   <div class="sx-bar"><div class="sx-q">${ic('search')}<input id="fq" placeholder="Cerca" value="${esc(fq)}" aria-label="Cerca per nome o cognome" autocomplete="off"></div>
     <button type="button" class="sx-ib${showF?' sel':''}" data-tog="f" title="Filtri" aria-label="Filtri">${ic('filter')}${nF?`<span class="sx-n">${nF}</span>`:''}</button>
