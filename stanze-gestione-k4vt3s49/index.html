@@ -182,6 +182,12 @@
   .sx-rt b{font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
   .sx-rt small{font-size:13px;color:var(--muted);line-height:1.35}
   .sx-rmain:hover .sx-rt b{text-decoration:underline}
+  .sx-nota{display:block;flex:0 1 36%;min-width:0;height:38px;margin:0;padding:8px 11px;border:1px solid transparent;border-radius:10px;background:var(--soft);font:inherit;font-size:14px;line-height:1.45;color:var(--ink);resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+  .sx-nota::placeholder{color:var(--muted)}
+  textarea.sx-nota:focus{outline:none;border-color:var(--ink);background:#fff}
+  .sx-nota.ro{height:auto}
+  .sx-nota.big{width:100%;background:#fff}
+  @media (max-width:760px){.sx-row{flex-wrap:wrap;row-gap:8px}.sx-row .sx-nota{order:9;flex:0 0 calc(100% - 22px);margin-left:22px;font-size:16px}.sx-nota.big{font-size:16px}}
   .sx-rpv{font-size:12px;color:var(--muted);text-align:right;max-width:96px;line-height:1.2;flex:none}
   .sx-rs.row{min-width:44px;height:38px;font-size:17px;flex:none}
   .sx-dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:3px}
@@ -339,7 +345,7 @@ const roomById=id=>stanze.find(s=>s.id===String(id));
 function applyData(d){
   iscritti=d.iscritti.map(p=>({...p,id:idOf('P:'+p.key)}));
   prefs=d.preferenze.map(p=>({...p,id:idOf('R:'+p.uid)}));
-  ABB=d.abbinamenti||[];
+  ABB=d.abbinamenti||[];noteOk=!!d.note;
   padiglioni=d.padiglioni.map((p,i)=>({id:i+1,nome:p.nome,tipi:p.tipi}));
   d.stanze.forEach(s=>{if(s.pad&&!padiglioni.some(p=>p.nome===s.pad))padiglioni.push({id:padiglioni.length+1,nome:s.pad,tipi:[]});});
   padid=padiglioni.length;
@@ -361,7 +367,7 @@ function api(payload){
 }
 function badKey(err){if(String((err&&err.message)||err).indexOf('CHIAVE_NON_VALIDA')<0)return false;
   KEY='';localStorage.removeItem(KEY_STORE);loaded=false;keyError='Codice non valido o non più attivo.';render();return true;}
-const ACT={assign:a=>({list:a}),deletePref:a=>({uid:a}),saveStruttura:a=>({struttura:a})};
+const ACT={assign:a=>({list:a}),deletePref:a=>({uid:a}),saveStruttura:a=>({struttura:a}),nota:a=>a};
 /* La modifica è già visibile; poi arrivano dal foglio i dati aggiornati. */
 function server(fn,arg,okMsg){
   pending++;wseq++;status();
@@ -371,7 +377,7 @@ function server(fn,arg,okMsg){
 }
 function refresh(force){
   if(!KEY)return;
-  if(!force&&(pending||editPad!==null||$('#modal').classList.contains('show')||document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName||'')))return;
+  if(!force&&(pending||editPad!==null||$('#modal').classList.contains('show')||document.hidden||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')))return;
   const w=wseq;
   api().then(d=>{if(pending||w!==wseq)return;applyData(d);softRender();status();})
     .catch(err=>{if(badKey(err))return;loadError=(err&&err.message)||String(err);if(!loaded)render();status();});
@@ -566,9 +572,16 @@ function savePad(id){
 }
 
 /* ---------- vista: iscritti ---------- */
-const COLS=[['eta','Età'],['citta','Città'],['chiesa','Chiesa'],['pad','Padiglione']]; /* info sotto il nome e padiglione accanto alla stanza */
+const COLS=[['eta','Età'],['citta','Città'],['chiesa','Chiesa'],['pad','Padiglione'],['note','Note']]; /* info sotto il nome e padiglione accanto alla stanza */
 const COLS_STORE='wintercamp.stanze.colonne';
-let cols=new Set(['eta','citta','chiesa','pad']);try{const c=JSON.parse(localStorage.getItem(COLS_STORE)||'null');if(Array.isArray(c))cols=new Set(c);}catch(e){}
+let cols=new Set(['eta','citta','chiesa','pad','note']);try{const c=JSON.parse(localStorage.getItem(COLS_STORE)||'null');if(Array.isArray(c)){cols=new Set(c);
+  if(!localStorage.getItem(COLS_STORE+'.note')){cols.add('note');localStorage.setItem(COLS_STORE,JSON.stringify([...cols]));}}localStorage.setItem(COLS_STORE+'.note','1');}catch(e){} /* le note si vedono la prima volta anche a chi aveva già scelto le info */
+let noteOk=false; /* il servizio dati sa salvare le note (dalla versione 7) */
+const notaOn=()=>noteOk&&cols.has('note');
+const notaCampo=(p,cls='')=>roOnly()?(p.nota?`<p class="sx-nota ro ${cls}">${esc(p.nota)}</p>`:''):`<textarea class="sx-nota ${cls}" data-nota="${p.id}" rows="1" maxlength="500" placeholder="Nota" aria-label="Nota su ${esc(full(p))}">${esc(p.nota||'')}</textarea>`;
+const notaAlta=t=>{t.style.height='auto';t.style.height=Math.max(38,t.scrollHeight+2)+'px';};
+const noteAlte=el=>el.querySelectorAll('textarea.sx-nota').forEach(notaAlta);
+function salvaNota(id,v){const p=iscritti.find(x=>x.id===id);v=v.trim();if(!p||v===(p.nota||''))return;p.nota=v;server('nota',{nome:p.nome,cognome:p.cognome,nota:v},v?'Nota salvata':'Nota tolta');}
 let fq='',fs='',fc='',fci='',fst='',sk=null,sd=1,showF=false,showC=false;
 const CMP={nome:(a,b)=>a.nome.localeCompare(b.nome,'it')||a.cognome.localeCompare(b.cognome,'it'),
   cognome:(a,b)=>a.cognome.localeCompare(b.cognome,'it')||a.nome.localeCompare(b.nome,'it'),eta:(a,b)=>(+a.eta||0)-(+b.eta||0)};
@@ -588,7 +601,7 @@ function dashIscritti(){
 }
 function vIscritti(){
   const chiese=[...new Set(iscritti.map(p=>p.chiesa).filter(Boolean))].sort(),citta=[...new Set(iscritti.map(p=>p.citta).filter(Boolean))].sort();
-  const L=iscritti.filter(p=>(!fq||norm(full(p)).includes(norm(fq)))&&(!fs||p.sesso===fs)&&(!fc||p.chiesa===fc)&&(!fci||p.citta===fci)&&(!fst||(fst==='con'?p.stanza:!p.stanza)));
+  const L=iscritti.filter(p=>(!fq||norm(full(p)).includes(norm(fq))||(notaOn()&&norm(p.nota||'').includes(norm(fq))))&&(!fs||p.sesso===fs)&&(!fc||p.chiesa===fc)&&(!fci||p.citta===fci)&&(!fst||(fst==='con'?p.stanza:!p.stanza)));
   if(sk)L.sort((a,b)=>CMP[sk](a,b)*sd);
   const sel=(id,cur,first,opts)=>`<select class="sel" id="${id}"><option value="">${first}</option>${opts.map(([v,l])=>`<option value="${esc(v)}"${cur===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const ass=iscritti.filter(p=>p.stanza).length,nF=[fs,fc,fci,fst].filter(Boolean).length;
@@ -609,11 +622,11 @@ function vIscritti(){
     <div class="fld"><label for="fci">Città</label>${sel('fci',fci,'Tutte',citta.map(c=>[c,c]))}</div>
     <div class="fld"><label for="fst">Stanza</label>${sel('fst',fst,'Tutti',[['senza','Senza stanza'],['con','Con stanza']])}</div>
     ${nF?'<button type="button" class="lnk" data-fclear="1" style="height:34px">Azzera filtri</button>':''}</div>`:''}
-  ${showC?`<div class="sx-pills">${COLS.map(([k,l])=>`<button type="button" class="sx-pill${cols.has(k)?' on':' off'}" data-col="${k}">${cols.has(k)?ic('check'):''}${l}</button>`).join('')}</div>`:''}
+  ${showC?`<div class="sx-pills">${COLS.filter(([k])=>k!=='note'||noteOk).map(([k,l])=>`<button type="button" class="sx-pill${cols.has(k)?' on':' off'}" data-col="${k}">${cols.has(k)?ic('check'):''}${l}</button>`).join('')}</div>`:''}
   <div class="sx-sort"><span>Ordina</span>${sortB('nome','Nome')}${sortB('cognome','Cognome')}${sortB('eta','Età')}</div>
   <div class="sx-list">${L.map(p=>{const s=p.stanza&&roomById(p.stanza);
     const sub=[cols.has('eta')&&p.eta!==''?p.eta+' anni':'',cols.has('citta')?p.citta:'',cols.has('chiesa')?p.chiesa:''].filter(Boolean);
-    return `<div class="sx-row"><button type="button" class="sx-rmain" data-scheda="${p.id}" title="Apri la scheda di ${esc(full(p))}">${dot(p.sesso,catLabel(p.sesso))}<span class="sx-rt"><b>${esc(full(p))}</b>${sub.length?`<small>${esc(sub.join(' · '))}</small>`:''}</span></button>${cols.has('pad')&&s?`<span class="sx-rpv">${esc(padOf(s).nome)}</span>`:''}${roomPick(p,'row')}</div>`;}).join('')}</div>
+    return `<div class="sx-row"><button type="button" class="sx-rmain" data-scheda="${p.id}" title="Apri la scheda di ${esc(full(p))}">${dot(p.sesso,catLabel(p.sesso))}<span class="sx-rt"><b>${esc(full(p))}</b>${sub.length?`<small>${esc(sub.join(' · '))}</small>`:''}</span></button>${notaOn()?notaCampo(p):''}${cols.has('pad')&&s?`<span class="sx-rpv">${esc(padOf(s).nome)}</span>`:''}${roomPick(p,'row')}</div>`;}).join('')}</div>
   ${L.length?'':'<p class="muted" style="margin:0">Nessun iscritto con questi filtri.</p>'}
   ${L.length!==iscritti.length?`<p class="small muted" style="margin:0">${L.length} di ${iscritti.length}</p>`:''}`;
 }
@@ -635,12 +648,14 @@ function schedaModal(p){
     ${info.length?`<div class="sx-inf">${info.map(([i,v,t])=>`<div title="${t}">${ic(i,t)}<span>${esc(v)}</span></div>`).join('')}</div>`:''}
     <div class="sx-box"><div class="sx-hd">${ic('bed')}Sistemazione</div>
       <div class="sx-room">${s?`<span class="sx-pv">${esc(padOf(s).nome)}</span>`:''}${roomPick(p,'big')}<span class="sx-note" style="flex:1">${s?(altri?`con ${altri} ${altri===1?'altra persona':'altre persone'}`:'da solo/a')+(liberi!==null?` · ${liberi<0?`over di ${-liberi}`:liberi===1?'1 posto libero':liberi+' posti liberi'}`:''):(roOnly()?'Senza stanza':'Senza stanza: tocca il trattino per assegnarla')}</span></div></div>
+    ${noteOk&&(p.nota||!roOnly())?`<div class="sx-box"><div class="sx-hd">${ic('pen')}Note</div>${notaCampo(p,'big')}</div>`:''}
     <div class="sx-box"><div class="sx-hd">${ic('heart')}Preferenze</div>
       ${mieH||'<div class="sx-pl">'+ic('aout','Ha chiesto')+'<span class="sx-note">Nessuna preferenza inviata</span></div>'}
       ${lhH||'<div class="sx-pl">'+ic('ain','L\u2019ha chiesto/a')+'<span class="sx-note">Nessuno l\u2019ha indicato/a</span></div>'}</div>
     <div class="sx-acts w-only"><button type="button" class="btn ghost" id="sc-ed">${ic('pen')} Modifica</button><button type="button" class="sx-ib red" id="sc-del" title="Elimina iscritto" aria-label="Elimina iscritto">${ic('trash')}</button></div>
   </div>`,true);
   const box=$('#mbox');
+  const nt=box.querySelector('textarea.sx-nota');if(nt){notaAlta(nt);nt.oninput=()=>notaAlta(nt);nt.onchange=()=>{salvaNota(p.id,nt.value);render();};}
   box.querySelector('.rsel').onchange=e=>{assegna(p,e.target.value);schedaModal(p);};
   if(!roOnly()){$('#sc-ed').onclick=()=>iscrittoModal(p);$('#sc-del').onclick=()=>eliminaIscritto(p);}
 }
@@ -725,7 +740,7 @@ let lastHTML='';
 function paint(el,html){
   if(html===lastHTML&&el.childElementCount)return;
   const tw=el.querySelector('.sx-tw'),sl=tw?tw.scrollLeft:0;
-  el.innerHTML=html;lastHTML=html;
+  el.innerHTML=html;lastHTML=html;noteAlte(el);
   const t2=el.querySelector('.sx-tw');if(t2&&sl)t2.scrollLeft=sl;
 }
 function render(){
@@ -778,10 +793,12 @@ $('#main').addEventListener('click',e=>{
 $('#main').addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
   if(d.ass){const p=iscritti.find(x=>x.id===+d.ass);t.blur();return assegna(p,t.value);}
+  if(d.nota)return salvaNota(+d.nota,t.value);
   const setters={fs:v=>fs=v,fc:v=>fc=v,fci:v=>fci=v,fst:v=>fst=v};
   if(setters[t.id]){setters[t.id](t.value);render();}
 });
-$('#main').addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;render();const i=$('#fq');i.focus();i.setSelectionRange(fq.length,fq.length);}});
+document.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.nota&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.blur();}}); /* Invio salva, Maiusc+Invio va a capo */
+$('#main').addEventListener('input',e=>{if(e.target.dataset.nota)return notaAlta(e.target);if(e.target.id==='fq'){fq=e.target.value;render();const i=$('#fq');i.focus();i.setSelectionRange(fq.length,fq.length);}});
 render();refresh(true);
 setInterval(refresh,45000); // rilegge il foglio ogni 45 secondi
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
