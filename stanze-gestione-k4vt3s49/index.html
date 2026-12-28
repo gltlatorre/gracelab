@@ -119,6 +119,7 @@
   .room:hover .lockb{color:var(--muted)} .lockb:hover{color:var(--ink)!important}
   .lockb svg{width:17px;height:17px}
   .room .rt .lockb{padding:2px}
+  .lockb[data-swap]{position:relative;color:var(--muted)} .lockb[data-swap]::after{content:'';position:absolute;inset:-12px -3px -9px -20px}
   .eposti select{border:none;background:var(--soft);border-radius:6px;height:28px;font-size:12px;padding:0 4px;cursor:pointer}
   .edit .in{background:#fff}
   .modal{position:fixed;inset:0;z-index:60;background:rgba(22,24,29,.35);display:none;align-items:flex-start;justify-content:center;padding:8vh 16px 16px;overflow:auto}
@@ -521,11 +522,50 @@ function toRanges(nums){nums=[...nums].sort((x,y)=>x-y);const out=[];
 function parseRanges(t){const out=new Set();
   for(const part of t.replace(/–/g,'-').split(/[,;\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m)return null;
     const x=+m[1],y=m[2]?+m[2]:x;if(y<x||y-x>200)return null;for(let n=x;n<=y;n++)out.add(n);}return out;}
+/* Scambio di due stanze: tutte le persone della prima passano nella seconda e viceversa. Posti, stato e padiglione restano della stanza.
+   Una sola chiamata «assign» con tutte le persone, così sul foglio lo scambio è unico. */
+function controllaScambio(a,b){
+  const no=[],avv=[];
+  if(!a||!b)return{no,avv};
+  if(a.id===b.id)return{no:['Scegli due stanze diverse.'],avv};
+  const pa=occ(a.id),pb=occ(b.id);if(!pa.length&&!pb.length)no.push('Sono tutte e due vuote.');
+  [[pa,b],[pb,a]].forEach(([chi,dove])=>{if(!chi.length)return;
+    if(dove.stato==='Non agibile')no.push(`La stanza ${dove.id} non è agibile.`);
+    const tipi=padOf(dove).tipi,fuori=[...new Set(chi.map(p=>p.sesso))].filter(s=>!tipi.includes(s));
+    if(fuori.length)no.push(`Il padiglione della ${dove.id} non accetta ${fuori.map(s=>(CAT[s]||'chi è senza sesso').toLowerCase()).join(' e ')}.`);
+    if(dove.posti&&chi.length>dove.posti)avv.push(`La ${dove.id} va in over: ${chi.length} persone per ${dove.posti} posti.`);});
+  return{no,avv};
+}
+function scambiaModal(id){
+  const opz=padiglioni.map(pad=>`<optgroup label="${esc(pad.nome)}">${stanze.filter(s=>s.pad===pad.id).map(s=>`<option value="${esc(s.id)}">${esc(s.id)} · ${occ(s.id).length}/${s.posti||'?'}</option>`).join('')}</optgroup>`).join('');
+  modal(`<h2>Scambia due stanze</h2>
+    <form id="sw-f" style="display:flex;flex-direction:column;gap:14px">
+      <div class="two"><div class="fld"><label for="sw-a">Stanza</label><select class="sel" id="sw-a"><option value="">Scegli</option>${opz}</select></div>
+        <div class="fld"><label for="sw-b">Scambia con</label><select class="sel" id="sw-b"><option value="">Scegli</option>${opz}</select></div></div>
+      <div id="sw-p" aria-live="polite" style="display:flex;flex-direction:column;gap:12px"></div>
+      <p class="err"></p>
+      <div class="acts"><button type="button" class="btn ghost" data-mclose>Annulla</button><button class="btn" type="submit">Scambia</button></div>
+    </form>`,true);
+  const A=$('#sw-a'),B=$('#sw-b'),err=$('#mbox .err');[A,B].forEach(s=>s.classList.add('kit-skip'));if(id)A.value=id;
+  const vedi=()=>{if(!$('#sw-p'))return;const a=roomById(A.value),b=roomById(B.value),{no,avv}=controllaScambio(a,b);
+    const chi=(da,to)=>`<div><b>Nella ${esc(to.id)}</b><br>${occ(da.id).map(p=>esc(full(p))).join(', ')||'<span class="muted">Resta vuota</span>'}</div>`;
+    $('#sw-p').innerHTML=a&&b&&!no.length?chi(a,b)+chi(b,a)+avv.map(x=>`<div style="color:var(--amber)">${esc(x)}</div>`).join(''):'';
+    err.textContent=no.join(' ');};
+  A.onchange=B.onchange=vedi;vedi();
+  /* occupanti freschi dal foglio, se intanto qualcun altro ha cambiato qualcosa */
+  const w=wseq;if(!pending)api().then(d=>{if(pending||w!==wseq)return;applyData(d);vedi();}).catch(()=>{});
+  $('#sw-f').onsubmit=e=>{e.preventDefault();const a=roomById(A.value),b=roomById(B.value);
+    if(!a||!b){err.textContent='Scegli le due stanze.';return;}
+    if(controllaScambio(a,b).no.length)return vedi();
+    const pa=occ(a.id),pb=occ(b.id);pa.forEach(p=>p.stanza=b.id);pb.forEach(p=>p.stanza=a.id);chiudiModal();render();
+    server('assign',[...pa,...pb].map(p=>({nome:p.nome,cognome:p.cognome,stanza:p.stanza})),pa.length&&pb.length?`Stanze ${a.id} e ${b.id} scambiate`:`Stanza ${pa.length?a.id:b.id} spostata nella ${pa.length?b.id:a.id}`);};
+}
 function vStanze(){
   const tot=stanze.reduce((a,s)=>a+s.posti,0),o=iscritti.filter(p=>p.stanza).length,over=stanze.filter(s=>stato(s)==='over').length;
   return `
   <div class="head"><div><h1>Stanze</h1>
     <div class="stats sx-ist"><span title="Stanze">${ic('bed','Stanze')}<b>${stanze.length}</b></span><span title="Posti occupati">${ic('user','Posti occupati')}<b>${o}<span class="muted" style="font-weight:400">/${tot}</span></b></span><span title="Stanze in over">${ic('tri','In over')}<b class="${over?'r':''}">${over}</b></span><span title="Stanze chiuse">${ic('lock','Chiuse')}<b>${stanze.filter(s=>s.stato).length}</b></span></div></div>
+    <button type="button" class="sx-ib w-only" data-swap="" title="Scambia due stanze" aria-label="Scambia due stanze" style="margin-left:auto">${ic('swap')}</button>
     <button class="sx-ib k w-only" id="np-add" title="Nuovo padiglione" aria-label="Nuovo padiglione">${ic('plus')}</button></div>
   ${padiglioni.map(pad=>{
     const rs=stanze.filter(s=>s.pad===pad.id),t=rs.reduce((a,s)=>a+s.posti,0),oc=rs.reduce((a,s)=>a+occ(s.id).length,0);
@@ -550,7 +590,7 @@ function vStanze(){
         const beds=Array.from({length:Math.max(s.posti,p.length)},(_,i)=>i<p.length?(!s.posti||i<s.posti?`<span class="bed d-${p[i].sesso}"></span>`:'<span class="bed x"></span>'):`<span class="bed${s.stato?' off':''}"></span>`).join('');
         const lk=s.stato==='Non agibile'?'ban':s.stato?'lock':'unlock';
         return `<div class="room${st==='over'?' over':''}${s.stato?' shut':''}">
-          <div class="rt"><span class="rn">${esc(s.id)}</span><span class="rc">${st==='over'?ic('warn','Over'):''}${p.length}/${s.posti||'?'}</span><button class="lockb w-only" data-lock="${esc(s.id)}" title="${s.stato?esc(s.stato)+': tocca per riaprire':'Aperta: tocca per segnarla completa'}" aria-label="${s.stato?'Riapri la stanza '+esc(s.id):'Chiudi la stanza '+esc(s.id)}" style="color:${s.stato?'var(--muted)':''}">${ic(lk)}</button></div>
+          <div class="rt"><span class="rn">${esc(s.id)}</span><span class="rc">${st==='over'?ic('warn','Over'):''}${p.length}/${s.posti||'?'}</span>${p.length?`<button type="button" class="lockb w-only" data-swap="${esc(s.id)}" title="Scambia con un’altra stanza" aria-label="Scambia la stanza ${esc(s.id)} con un’altra">${ic('swap')}</button>`:''}<button class="lockb w-only" data-lock="${esc(s.id)}" title="${s.stato?esc(s.stato)+': tocca per riaprire':'Aperta: tocca per segnarla completa'}" aria-label="${s.stato?'Riapri la stanza '+esc(s.id):'Chiudi la stanza '+esc(s.id)}" style="color:${s.stato?'var(--muted)':''}">${ic(lk)}</button></div>
           <div class="beds">${beds}</div>
           ${p.length?`<ul>${p.map(x=>`<li>${esc(full(x))}</li>`).join('')}</ul>`:''}
         </div>`;}).join('')||'<p class="muted">Nessuna stanza. Usa “Modifica” per aggiungerle.</p>'}</div>
@@ -784,6 +824,7 @@ $('#main').addEventListener('click',e=>{
   if(d.sort){if(sk!==d.sort){sk=d.sort;sd=1;}else if(sd===1)sd=-1;else sk=null;return render();} // 1° clic ↑, 2° ↓, 3° reset
   if(d.pad){const p=padiglioni.find(x=>x.id===+d.pad);p.tipi=p.tipi.includes(d.t)?p.tipi.filter(x=>x!==d.t):[...p.tipi,d.t];render();if(!p.nuovo)server('saveStruttura',struttura());return;}
   if(d.col){cols.has(d.col)?cols.delete(d.col):cols.add(d.col);try{localStorage.setItem(COLS_STORE,JSON.stringify([...cols]));}catch(err){}return render();}
+  if(d.swap!==undefined)return editPad!==null?toast('Salva o annulla prima il padiglione aperto'):scambiaModal(d.swap);
   if(d.lock){const r=roomById(d.lock);r.stato=r.stato?'':'Completa';render();return server('saveStruttura',struttura(),r.stato?`Stanza ${r.id} segnata come completa`:`Stanza ${r.id} riaperta`);}
   if(d.edit){editPad=+d.edit;return render();}
   if(d.cancel){const p=padiglioni.find(x=>x.id===editPad);if(p&&p.nuovo)padiglioni.splice(padiglioni.indexOf(p),1);editPad=null;return render();}
